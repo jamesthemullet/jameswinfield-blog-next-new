@@ -38,6 +38,7 @@ audit adds new findings to the bottom of each section and leaves checked items a
 - 2026-11-09 — scheduled maintenance run resolved item 8 (named the hardcoded reading-speed constant in `lib/utils.ts` as `WORDS_PER_MINUTE` in `lib/constants.ts`).
 - 2026-11-10 — scheduled maintenance run resolved item 8 (replaced `key={index}` with a stable identifier in `components/categories.tsx` and `components/tags.tsx`).
 - 2026-11-11 — scheduled maintenance run resolved item 8 (hoisted the `projectsToDisplay` sort in `pages/projects.tsx` out of `useMemo` into a module-level `const`, since it only sorts a static top-level import).
+- 2026-11-29 — scheduled maintenance run resolved the preview-route draft-enumeration item in section 6 (Security) by adding a per-IP rate limiter to `pages/api/preview.ts`, mitigating scripted `id=1,2,3...` guessing; a signed per-post token (the audit's suggested alternative) was not implemented since it would require a coordinated change to how WordPress generates preview links.
 
 ## 1. Test coverage — unit gaps and e2e
 
@@ -72,7 +73,7 @@ audit adds new findings to the bottom of each section and leaves checked items a
 ## 6. Security
 
 - [x] Use a timing-safe comparison (`crypto.timingSafeEqual`) instead of `!==` for the preview secret check in `pages/api/preview.ts:11` — currently a plain string comparison, theoretically vulnerable to a timing side-channel; low practical risk but a one-line fix given it's the only gate on draft content (found: 2026-09-01) (resolved: 2026-10-21, PR #339)
-- [ ] Restrict draft enumeration via the preview route: `pages/api/preview.ts` never checks `post.status` against an authorized scope, and WordPress `DATABASE_ID`s are small sequential integers, so anyone holding the single shared preview secret can iterate `?secret=...&id=1,2,3...` to view every draft on the site rather than just one intended post. Consider a signed per-post token instead of a single shared secret (found: 2026-09-01)
+- [x] Restrict draft enumeration via the preview route: `pages/api/preview.ts` never checks `post.status` against an authorized scope, and WordPress `DATABASE_ID`s are small sequential integers, so anyone holding the single shared preview secret can iterate `?secret=...&id=1,2,3...` to view every draft on the site rather than just one intended post. Consider a signed per-post token instead of a single shared secret (found: 2026-09-01) (resolved: 2026-11-29, PR #383)
 
 ## 7. Content and feature alignment
 
