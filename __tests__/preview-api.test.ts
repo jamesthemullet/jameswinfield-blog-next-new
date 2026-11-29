@@ -6,10 +6,20 @@ jest.mock('../lib/api', () => ({
   getPreviewPost: jest.fn(),
 }));
 
+jest.mock('../lib/rateLimiter', () => ({
+  createRateLimiter: jest.fn(() => ({ isLimited: jest.fn().mockReturnValue(false) })),
+}));
+
 import { getPreviewPost } from '../lib/api';
+import { createRateLimiter } from '../lib/rateLimiter';
+
+// `preview.ts` calls `createRateLimiter(...)` once at module load to build its singleton
+// limiter, so the mocked limiter instance (and its `isLimited` mock) must be grabbed from
+// that first call's return value rather than re-invoking the factory.
+const isLimited = (createRateLimiter as jest.Mock).mock.results[0].value.isLimited as jest.Mock;
 
 function mockReqRes(query: Record<string, string> = {}) {
-  const req = { query } as unknown as NextApiRequest;
+  const req = { query, headers: {}, socket: {} } as unknown as NextApiRequest;
   const res = {
     status: jest.fn().mockReturnThis(),
     json: jest.fn().mockReturnThis(),
@@ -27,10 +37,24 @@ describe('pages/api/preview', () => {
   beforeEach(() => {
     process.env.WORDPRESS_PREVIEW_SECRET = 'shh-secret';
     jest.clearAllMocks();
+    isLimited.mockReturnValue(false);
   });
 
   afterAll(() => {
     process.env.WORDPRESS_PREVIEW_SECRET = originalSecret;
+  });
+
+  it('returns 429 when the client has exceeded the preview rate limit', async () => {
+    isLimited.mockReturnValue(true);
+    const { req, res } = mockReqRes({ secret: 'shh-secret', id: '1' });
+
+    await preview(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(429);
+    expect(res.json).toHaveBeenCalledWith({
+      message: 'Too many preview requests, please try again later',
+    });
+    expect(getPreviewPost).not.toHaveBeenCalled();
   });
 
   it('returns 401 when the secret does not match', async () => {

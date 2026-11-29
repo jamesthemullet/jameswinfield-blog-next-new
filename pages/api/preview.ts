@@ -1,6 +1,19 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPreviewPost } from '../../lib/api';
+import { createRateLimiter } from '../../lib/rateLimiter';
+
+// Scoped to this module so repeated id/slug guesses from one client are throttled
+// even though the preview secret is shared across every post on the site.
+const previewRateLimiter = createRateLimiter(60_000, 10);
+
+function getClientIp(req: NextApiRequest): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string') {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress ?? 'unknown';
+}
 
 function isValidSecret(provided: unknown, expected: string): boolean {
   if (typeof provided !== 'string') {
@@ -20,6 +33,10 @@ function isValidSecret(provided: unknown, expected: string): boolean {
 }
 
 export default async function preview(req: NextApiRequest, res: NextApiResponse) {
+  if (previewRateLimiter.isLimited(getClientIp(req))) {
+    return res.status(429).json({ message: 'Too many preview requests, please try again later' });
+  }
+
   const { secret, id, slug } = req.query;
 
   // Check the secret and next parameters
