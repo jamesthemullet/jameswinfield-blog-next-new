@@ -105,6 +105,15 @@ export type MoreStoriesProps = {
   }[];
 };
 
+export type RelatedPostsProps = {
+  post: {
+    slug: string;
+    tags?: { edges?: { node: { name: string } }[] | { node: { name: string } } };
+    categories?: { edges?: { node: { name: string } }[] | { node: { name: string } } };
+  };
+  posts: MoreStoriesProps['posts'];
+};
+
 export type HeroPostProps = {
   title: string;
   coverImage: CoverImageProps;
