@@ -9,12 +9,13 @@ import Header from '../../components/header';
 import Layout from '../../components/layout';
 import MoreStories from '../../components/more-stories';
 import Nav from '../../components/nav';
-import ReadingProgress from '../../components/reading-progress';
 import PostBody from '../../components/post-body';
 import PostHeader from '../../components/post-header';
+import PostHiringCta from '../../components/post-hiring-cta';
+import ReadingProgress from '../../components/reading-progress';
+import RelatedPosts from '../../components/related-posts';
 import SectionSeparator from '../../components/section-separator';
 import Tags from '../../components/tags';
-import PostHiringCta from '../../components/post-hiring-cta';
 import {
   getAllPostsWithSlug,
   getPostAndMorePosts,
@@ -165,6 +166,8 @@ export default function Post({ post, posts, preview, socials }: PostProps) {
                 newCommentPosted={newCommentPosted}
               />
             </article>
+
+            {Array.isArray(morePosts) && <RelatedPosts post={post} posts={morePosts} />}
 
             <SectionSeparator />
             {Array.isArray(morePosts) && <MoreStories posts={morePosts} />}

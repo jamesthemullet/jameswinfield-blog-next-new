@@ -20,7 +20,7 @@ article.
 
 - [x] Pure function matching posts by shared tags/topic (reads whatever metadata the posts already
   carry) + tests.
-- [ ] Component rendering the related-posts list on the post page.
+- [x] Component rendering the related-posts list on the post page.
 
 ### 2. Post → project cross-links — *Engagement*
 Where a blog post discusses a project also listed in `projects.json`, link between them —
