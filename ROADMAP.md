@@ -47,5 +47,104 @@ matcher (feature 1) can use instead of ad-hoc heuristics.
 - [ ] A tag listing page and per-tag filtered view.
 - [ ] Tag chips shown on each post, linking to the tag page.
 
+### The Railway (features 5–9)
+The site's content as a model railway that becomes the homepage: **Central** in the middle, with
+**Lines** running out through City, Suburbs and Countryside **Zones**, **Stations** for projects,
+**Halts** for featured posts, and **Trains** run by a real **Timetable**. Terms are defined in
+`GLOSSARY.md`, and the key decisions are recorded in `docs/adr/0001`–`0003`. Nothing changes for
+visitors until feature 9: everything before it lives at `/railway`, behind a cookie flag.
+
+### 5. Railway foundations — *Fun*
+A hidden `/railway` page, plus the data the Railway is built from. No visible change for visitors.
+
+- [ ] `proxy.ts` cookie flag: `/railway` returns 404 unless the `railway=on` cookie is set, and
+  `/railway?unlock=<word>` sets it (the word comes from `RAILWAY_UNLOCK_WORD`, compared like
+  `pages/api/preview.ts`). Placeholder page, `noindex`, left out of the sitemap. Includes tests.
+- [ ] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
+  `ProjectProps`. Tests fail if a project has none. No UI change.
+- [ ] Line config: types for Line, Stop and Zone, plus a config listing the Projects Line (from
+  `projects.json`) and the first Blog Line (from one WordPress category). Validation tests.
+- [ ] Featured posts query: posts tagged `featured` for each Blog Line's category, newest first,
+  at most 8 per Line. Tests use the mocked API.
+- [ ] `buildRailway()`: a pure function that turns the config and content into Stops placed in
+  Slots by Zone, and warns when a Line is full. Includes tests.
+
+### 6. 2D network map — *Fun, Engagement*
+The Railway as a server-rendered SVG map in which every Stop is a real link. This is also the
+permanent fallback for phones, reduced motion and browsers without WebGL.
+
+- [ ] Track geometry as data: hand-drawn routes for the Loop, the Projects Line and the first Blog
+  Line, with Slot coordinates. A test checks every Slot lies on its Line.
+- [ ] Static SVG map on `/railway`: Zones, Loop, Lines, Central, and Stations and Halts as links.
+  No animation yet.
+- [ ] Stop cards: clicking or focusing a Stop opens its summary (a project's screenshot and why; a
+  post's excerpt) with a link through. Keyboard and screen-reader pass.
+- [ ] Junctions and Signals drawn (static), plus Interchange styling for Stops on two Lines (uses
+  the matcher from feature 2).
+- [ ] Phone layout for the map, plus e2e tests: 404 without the cookie, works with it, and every
+  Stop link resolves.
+
+### 7. Timetable and moving trains — *Fun*
+Trains that share track, wait at Signals and switch at Junctions, all from a Timetable worked out
+in advance (ADR 0003).
+
+- [ ] Track graph: Lines, Loop, Junctions and Signal sections built from the geometry. Includes
+  tests.
+- [ ] Timetable module: a collision-free schedule for one Train per Line over a repeating cycle.
+  Tests prove no two Trains are ever on the same section of track, and the module fails loudly if
+  that can't be done.
+- [ ] Playback: a pure function from a time to every Train's position and heading and every
+  Signal's state. Tests cover pausing and resuming at the same point.
+- [ ] Trains on the 2D map: each Line's own decorative Train moving by playback, with Stop/Start,
+  respecting reduced motion.
+- [ ] Tours: ride a Line's Train, where each Stop's card opens on arrival, with a keyboard-operable
+  "Next stop" control.
+
+### 8. 3D layout — *Fun*
+The same Railway as a 3D model railway, loaded on top of the 2D map (ADR 0001).
+
+- [ ] Add react-three-fiber, loaded only on `/railway` after the 2D map renders. A capability
+  check (WebGL, wide screen, no reduced-motion preference) decides whether 3D loads at all. Check
+  that other pages' bundle sizes don't change.
+- [ ] Baseboard and terrain from the shared geometry: city blocks in the middle, then suburbs, then
+  countryside, with the Loop, the Lines, and tunnels and bridges.
+- [ ] Stations and Halts as clickable 3D buildings with labels, opening the same Stop cards.
+- [ ] Project-themed station buildings (a pub for PubDB, a weather station for the weather site, a
+  carvery for Roast Dinners).
+- [ ] Trains, Signals and Junctions in 3D, driven by the same playback, with steam and lamps.
+- [ ] Camera: orbit and zoom, following a Train for a Tour, plus a day/night switch.
+- [ ] Performance pass: a frame-time budget on a mid-range laptop, pausing when the tab is hidden
+  or the Railway is off screen.
+
+### 9. Homepage switchover — *Acquisition, Engagement*
+The Railway becomes `/`, and only once the 3D layout is finished. Each step can be reverted on its
+own.
+
+- [ ] Move today's homepage (intro, hire CTA, about sections) unchanged to a new `/about` page, add
+  it to the nav, and move feature 3's structured data with it.
+- [ ] Central: links to `/about`, the hire CTA as Central's ticket office, and "All posts" linking
+  to `/blog`.
+- [ ] Railway "Menu" button: a real button, styled as a station sign and first in tab order, that
+  opens the existing nav over the layout. Includes tests.
+- [ ] Railway SEO: title, description and social-sharing tags; remove `noindex`; add to the sitemap.
+- [ ] The switch: `/` serves the Railway, `/railway` redirects to `/`, the cookie flag is removed,
+  and the e2e navigation tests are updated. Reverting this one PR rolls the homepage back.
+
+## Later (bigger bets)
+
+### 10. Timeline Line — *Fun, Engagement*
+- [ ] `timeline.json` with milestones (date, title, summary, zone). Data only; the WordPress
+  Timeline page is unchanged.
+- [ ] Timeline Line config, with a heritage Train.
+- [ ] Route and Slots drawn for the Timeline Line, with the Timetable recomputed.
+
+### 11. More Lines — *Fun, Engagement*
+- [ ] One PR per new Line: a config entry for a WordPress category, its route and Slots drawn by
+  hand (ADR 0002), and the Timetable recomputed.
+
+### Ideas, not scheduled
+- A departures board at Central listing the latest posts.
+- A tech-stack freight Line carrying technologies between the projects that used them.
+
 ---
-*James Winfield — product roadmap, 2 September 2026*
+*James Winfield — product roadmap, updated 14 December 2026*
