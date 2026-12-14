@@ -1,4 +1,10 @@
-import { buildArticleJsonLd, filterRecentPosts, getRelatedPosts } from '../lib/utils';
+import type { ProjectProps } from '../lib/types';
+import {
+  buildArticleJsonLd,
+  filterRecentPosts,
+  getMatchingProject,
+  getRelatedPosts,
+} from '../lib/utils';
 
 type Post = { node: { date: string } };
 
@@ -179,5 +185,53 @@ describe('getRelatedPosts', () => {
     const candidate = relatedPost('candidate');
 
     expect(getRelatedPosts(current, [candidate])).toEqual([]);
+  });
+});
+
+function project(name: string): ProjectProps {
+  return { name, why: '', learn: '', different: '' };
+}
+
+describe('getMatchingProject', () => {
+  const projects = [project('World Of Winfield'), project('PubDB')];
+
+  it('matches a project mentioned in the post title', () => {
+    const post = { slug: 'rebuilding-my-blog', title: 'Rebuilding World Of Winfield' };
+
+    expect(getMatchingProject(post, projects)).toEqual(project('World Of Winfield'));
+  });
+
+  it('matches a project mentioned in the post slug', () => {
+    const post = { slug: 'why-i-built-pubdb', title: 'Why I built it' };
+
+    expect(getMatchingProject(post, projects)).toEqual(project('PubDB'));
+  });
+
+  it('matches a project mentioned in the post content', () => {
+    const post = {
+      slug: 'a-post',
+      title: 'A post',
+      content: '<p>I had a lot of fun building PubDB last year.</p>',
+    };
+
+    expect(getMatchingProject(post, projects)).toEqual(project('PubDB'));
+  });
+
+  it('does not match on a partial word overlap', () => {
+    const post = { slug: 'retail-therapy', title: 'Retail therapy' };
+
+    expect(getMatchingProject(post, [project('AI')])).toBeUndefined();
+  });
+
+  it('returns undefined when no project is mentioned', () => {
+    const post = { slug: 'unrelated-post', title: 'Something else entirely' };
+
+    expect(getMatchingProject(post, projects)).toBeUndefined();
+  });
+
+  it('returns undefined for an empty projects list', () => {
+    const post = { slug: 'world-of-winfield', title: 'World Of Winfield' };
+
+    expect(getMatchingProject(post, [])).toBeUndefined();
   });
 });
