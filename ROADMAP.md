@@ -26,7 +26,7 @@ article.
 Where a blog post discusses a project also listed in `projects.json`, link between them —
 improving existing pages rather than building new ones.
 
-- [ ] A matching function keying posts to `projects.json` entries by name/slug — pure function +
+- [x] A matching function keying posts to `projects.json` entries by name/slug — pure function +
   tests.
 - [ ] A "related project" callout on the post page, and a "posts about this" link on `projects.tsx`.
 
