@@ -1,4 +1,4 @@
-import { buildArticleJsonLd, filterRecentPosts, getRelatedPosts } from '../lib/utils';
+import { buildArticleJsonLd, buildPersonJsonLd, filterRecentPosts, getRelatedPosts } from '../lib/utils';
 
 type Post = { node: { date: string } };
 
@@ -89,6 +89,59 @@ describe('buildArticleJsonLd', () => {
     expect(jsonLd).not.toHaveProperty('description');
     expect(jsonLd).not.toHaveProperty('author');
     expect(jsonLd).not.toHaveProperty('image');
+  });
+});
+
+describe('buildPersonJsonLd', () => {
+  it('includes the required Person fields', () => {
+    const jsonLd = buildPersonJsonLd({
+      name: 'James Winfield',
+      url: 'https://www.jameswinfield.co.uk',
+    });
+
+    expect(jsonLd).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'James Winfield',
+      url: 'https://www.jameswinfield.co.uk',
+    });
+  });
+
+  it('adds jobTitle, image, and sameAs when provided', () => {
+    const jsonLd = buildPersonJsonLd({
+      name: 'James Winfield',
+      url: 'https://www.jameswinfield.co.uk',
+      jobTitle: 'Senior Front-End Software Engineer',
+      imageUrl: 'https://www.jameswinfield.co.uk/image.png',
+      sameAs: ['https://github.com/jamesthemullet'],
+    });
+
+    expect(jsonLd).toMatchObject({
+      jobTitle: 'Senior Front-End Software Engineer',
+      image: 'https://www.jameswinfield.co.uk/image.png',
+      sameAs: ['https://github.com/jamesthemullet'],
+    });
+  });
+
+  it('omits optional fields that are not provided', () => {
+    const jsonLd = buildPersonJsonLd({
+      name: 'James Winfield',
+      url: 'https://www.jameswinfield.co.uk',
+    });
+
+    expect(jsonLd).not.toHaveProperty('jobTitle');
+    expect(jsonLd).not.toHaveProperty('image');
+    expect(jsonLd).not.toHaveProperty('sameAs');
+  });
+
+  it('omits sameAs when given an empty array', () => {
+    const jsonLd = buildPersonJsonLd({
+      name: 'James Winfield',
+      url: 'https://www.jameswinfield.co.uk',
+      sameAs: [],
+    });
+
+    expect(jsonLd).not.toHaveProperty('sameAs');
   });
 });
 

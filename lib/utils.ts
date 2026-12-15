@@ -70,6 +70,25 @@ export function buildArticleJsonLd(params: {
   };
 }
 
+export function buildPersonJsonLd(params: {
+  name: string;
+  url: string;
+  jobTitle?: string;
+  imageUrl?: string;
+  sameAs?: string[];
+}): Record<string, unknown> {
+  const { name, url, jobTitle, imageUrl, sameAs } = params;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name,
+    url,
+    ...(jobTitle ? { jobTitle } : {}),
+    ...(imageUrl ? { image: imageUrl } : {}),
+    ...(sameAs && sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
 type RelatedPostCandidate = {
   node: {
     slug: string;

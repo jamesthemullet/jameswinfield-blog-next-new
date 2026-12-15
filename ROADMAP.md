@@ -34,7 +34,7 @@ improving existing pages rather than building new ones.
 Article/Person structured data on blog posts and the homepage so search engines understand
 authorship and content type.
 
-- [ ] **One PR.** A single JSON-LD block added to the post template and homepage from fields that
+- [x] **One PR.** A single JSON-LD block added to the post template and homepage from fields that
   already exist.
 
 ## Next (this quarter — moderate new build)
