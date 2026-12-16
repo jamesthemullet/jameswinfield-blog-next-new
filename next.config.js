@@ -7,6 +7,13 @@ if (!process.env.WORDPRESS_API_URL) {
 
 /** @type {import('next').NextConfig} */
 module.exports = {
+  // The feeds used to be API routes. Keep the old URLs working for existing subscribers.
+  async redirects() {
+    return [
+      { source: '/api/rss', destination: '/rss.xml', permanent: true },
+      { source: '/api/sitemap', destination: '/sitemap.xml', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

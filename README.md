@@ -57,7 +57,7 @@ The site runs at [http://localhost:3000](http://localhost:3000).
 
 ## Features
 
-- **RSS feed** — available at [`/api/rss`](http://localhost:3000/api/rss), generated from the latest WordPress posts
+- **RSS feed** — available at [`/rss.xml`](http://localhost:3000/rss.xml), generated from the latest WordPress posts
 - **Comments** — readers can comment on posts; content is sanitized with DOMPurify before rendering
 - **Projects page** — `/projects` lists portfolio projects from `projects.json`, with client-side filtering by technology
 - **Reading progress bar** — shows scroll progress through a blog post (`components/reading-progress.tsx`)
