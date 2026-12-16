@@ -1,4 +1,4 @@
-# Cloudflare static-asset headers. Mirrors headers() in next.config.js, which only applies on Vercel.
+# Cloudflare static-asset headers (security headers and cache rules for every response).
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
