@@ -25,24 +25,8 @@ module.exports = {
     ignoreBuildErrors: true,
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: (process.env.WORDPRESS_API_URL.match(/(?!(w+)\.)\w*(?:\w+\.)+\w+/) || [])[0],
-      },
-      {
-        protocol: 'https',
-        hostname: '*.gravatar.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'blog.jameswinfield.co.uk',
-      },
-      {
-        protocol: 'https',
-        hostname: 'awesomescreenshot.s3.amazonaws.com',
-      },
-    ],
+    // Resized by WordPress's free image CDN rather than Vercel's paid image optimisation.
+    loader: 'custom',
+    loaderFile: './lib/imageLoader.ts',
   },
 };
