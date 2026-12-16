@@ -6,12 +6,6 @@ const API_URL = process.env.WORDPRESS_API_URL;
 type FetchAPIRequestInit = RequestInit & { next?: { revalidate?: number | false } };
 type WPIdType = 'DATABASE_ID' | 'SLUG' | 'URI';
 
-type PreviewPost = {
-  databaseId: number;
-  slug: string;
-  status: string;
-} | null;
-
 type PageData = {
   slug: string;
   content: string;
@@ -91,28 +85,10 @@ async function fetchAPI(
   return json.data;
 }
 
-export async function getPreviewPost(
+export async function getPage(
   id: string | number,
   idType: WPIdType = 'DATABASE_ID',
-): Promise<PreviewPost> {
-  const data = await fetchAPI(
-    `
-    query PreviewPost($id: ID!, $idType: PostIdType!) {
-      post(id: $id, idType: $idType) {
-        databaseId
-        slug
-        status
-      }
-    }`,
-    {
-      variables: { id, idType },
-      revalidate: 0,
-    },
-  );
-  return data.post;
-}
-
-export async function getPage(id: string | number, idType: WPIdType = 'DATABASE_ID'): Promise<PageData> {
+): Promise<PageData> {
   const data = await fetchAPI(
     `
     query Page($id: ID!, $idType: PageIdType!) {

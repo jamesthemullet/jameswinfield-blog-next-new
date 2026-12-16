@@ -29,8 +29,7 @@ cp .env.local.example .env.local
 | Variable | Description |
 |---|---|
 | `WORDPRESS_API_URL` | URL to your WPGraphQL endpoint (e.g. `https://example.com/graphql`) |
-| `WORDPRESS_AUTH_REFRESH_TOKEN` | Optional — required for preview mode |
-| `WORDPRESS_PREVIEW_SECRET` | Optional — required for preview mode |
+| `WORDPRESS_AUTH_REFRESH_TOKEN` | Optional — sent as a bearer token on WordPress API requests |
 
 ### Running locally
 
@@ -62,17 +61,3 @@ The site runs at [http://localhost:3000](http://localhost:3000).
 - **Projects page** — `/projects` lists portfolio projects from `projects.json`, with client-side filtering by technology
 - **Reading progress bar** — shows scroll progress through a blog post (`components/reading-progress.tsx`)
 - **Hiring call-to-action** — `components/hire-cta.tsx` and `components/post-hiring-cta.tsx` prompt visitors to get in touch, with Google Analytics event tracking
-
-## Preview mode
-
-To preview unpublished WordPress posts, visit:
-
-```
-http://localhost:3000/api/preview?secret=<WORDPRESS_PREVIEW_SECRET>&id=<post-id>
-```
-
-Alternatively, pass `slug` instead of `id` to look the post up by its slug:
-
-```
-http://localhost:3000/api/preview?secret=<WORDPRESS_PREVIEW_SECRET>&slug=<post-slug>
-```
