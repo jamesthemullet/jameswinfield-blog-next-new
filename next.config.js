@@ -5,39 +5,11 @@ if (!process.env.WORDPRESS_API_URL) {
   `);
 }
 
-// The site is a static export served by Cloudflare. Vercel still builds it until the domain moves,
-// so it keeps the server build (with these headers and redirects) there. Remove the VERCEL checks,
-// headers() and redirects() once the Vercel project is gone; on Cloudflare they live in
-// public/_headers and public/_redirects.
-const onVercel = Boolean(process.env.VERCEL);
-
-/** @type {import('next').NextConfig} */
-const vercelOnly = {
-  // The feeds used to be API routes. Keep the old URLs working for existing subscribers.
-  async redirects() {
-    return [
-      { source: '/api/rss', destination: '/rss.xml', permanent: true },
-      { source: '/api/sitemap', destination: '/sitemap.xml', permanent: true },
-    ];
-  },
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        ],
-      },
-    ];
-  },
-};
-
+// The site is a static export served from Cloudflare. Headers and redirects live in
+// public/_headers and public/_redirects, because Next's headers()/redirects() need a server.
 /** @type {import('next').NextConfig} */
 module.exports = {
-  ...(onVercel ? vercelOnly : { output: 'export' }),
+  output: 'export',
   typescript: {
     // Disable type checking during dev builds for faster performance
     ignoreBuildErrors: true,
