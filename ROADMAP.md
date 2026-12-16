@@ -53,13 +53,18 @@ The site's content as a model railway that becomes the homepage: **Central** in 
 **Halts** for featured posts, and **Trains** run by a real **Timetable**. Terms are defined in
 `GLOSSARY.md`, and the key decisions are recorded in `docs/adr/0001`–`0003`. Nothing changes for
 visitors until feature 9: everything before it lives at `/railway`, behind a cookie flag.
+Everything is built ahead of time or runs in the browser, so it all works on the static site; only
+the cookie flag needs a few lines of Worker code.
 
 ### 5. Railway foundations — *Fun*
 A hidden `/railway` page, plus the data the Railway is built from. No visible change for visitors.
 
-- [ ] `proxy.ts` cookie flag: `/railway` returns 404 unless the `railway=on` cookie is set, and
-  `/railway?unlock=<word>` sets it (the word comes from `RAILWAY_UNLOCK_WORD`, compared like
-  `pages/api/preview.ts`). Placeholder page, `noindex`, left out of the sitemap. Includes tests.
+- [ ] Cookie gate in a small Cloudflare Worker (`cloudflare/worker.js`, routed with
+  `run_worker_first: ["/railway*"]`): `/railway` returns 404 unless the `railway=on` cookie is set,
+  and `/railway?unlock=<word>` sets it. The word is the `RAILWAY_UNLOCK_WORD` Worker secret, compared
+  in constant time. Every other path is served straight from the static files. Placeholder page,
+  `noindex`, left out of the sitemap. Includes tests. *(The site is a static export, so Next's
+  `proxy.ts` can't run; this replaces it.)*
 - [ ] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
   `ProjectProps`. Tests fail if a project has none. No UI change.
 - [ ] Line config: types for Line, Stop and Zone, plus a config listing the Projects Line (from
