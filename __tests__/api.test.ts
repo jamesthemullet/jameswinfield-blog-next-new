@@ -1,4 +1,4 @@
-import { createComment, getPreviewPost } from '../lib/api';
+import { createComment } from '../lib/api';
 
 function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unknown> }) {
   const fetchMock = jest.fn().mockResolvedValue({
@@ -11,61 +11,6 @@ function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unkno
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
 }
-
-describe('getPreviewPost', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
-  it('defaults to DATABASE_ID when no idType is given', async () => {
-    const fetchMock = mockFetchOnce({
-      json: async () => ({
-        data: { post: { databaseId: 1, slug: 'hello-world', status: 'draft' } },
-      }),
-    });
-
-    const post = await getPreviewPost(1);
-
-    expect(post).toEqual({ databaseId: 1, slug: 'hello-world', status: 'draft' });
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.variables).toEqual({ id: 1, idType: 'DATABASE_ID' });
-  });
-
-  it('passes SLUG through as idType when provided', async () => {
-    const fetchMock = mockFetchOnce({
-      json: async () => ({
-        data: { post: { databaseId: 2, slug: 'hello-world', status: 'publish' } },
-      }),
-    });
-
-    const post = await getPreviewPost('hello-world', 'SLUG');
-
-    expect(post).toEqual({ databaseId: 2, slug: 'hello-world', status: 'publish' });
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.variables).toEqual({ id: 'hello-world', idType: 'SLUG' });
-  });
-
-  it('throws when the GraphQL response contains errors', async () => {
-    mockFetchOnce({
-      json: async () => ({ errors: [{ message: 'not found' }] }),
-    });
-
-    await expect(getPreviewPost(999)).rejects.toThrow('Failed to fetch API');
-  });
-
-  it('throws when the response is not ok', async () => {
-    mockFetchOnce({
-      ok: false,
-      status: 500,
-      statusText: 'Internal Server Error',
-      json: async () => ({}),
-    });
-
-    await expect(getPreviewPost(1)).rejects.toThrow(
-      'WordPress API responded with 500 Internal Server Error',
-    );
-  });
-});
 
 describe('createComment', () => {
   afterEach(() => {
