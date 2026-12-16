@@ -46,7 +46,7 @@ async function fetchAPI(
   {
     variables,
     revalidate = REVALIDATE_FREQUENT,
-  }: { variables?: Record<string, unknown>; revalidate?: number } = {},
+  }: { variables?: Record<string, unknown>; revalidate?: number | false } = {},
 ) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 

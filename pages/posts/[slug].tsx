@@ -22,7 +22,7 @@ import {
   getSocials,
   type PostPreviewData,
 } from '../../lib/api';
-import { REVALIDATE_INFREQUENT } from '../../lib/constants';
+import { POST_FALLBACK, REVALIDATE_INFREQUENT } from '../../lib/constants';
 import { buildArticleJsonLd } from '../../lib/utils';
 
 const Comments = dynamic(() => import('../../components/comments'), { ssr: false });
@@ -208,9 +208,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
     const allPosts = await getAllPostsWithSlug();
     return {
       paths: allPosts.edges.map(({ node }) => `/posts/${node.slug}`) || [],
-      fallback: 'blocking',
+      fallback: POST_FALLBACK,
     };
   } catch {
-    return { paths: [], fallback: 'blocking' };
+    return { paths: [], fallback: POST_FALLBACK };
   }
 };

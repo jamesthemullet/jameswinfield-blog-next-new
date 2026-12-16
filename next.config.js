@@ -5,8 +5,14 @@ if (!process.env.WORDPRESS_API_URL) {
   `);
 }
 
+// The site is a static export served by Cloudflare. Vercel still builds it until the domain moves,
+// so it keeps the server build (with these headers and redirects) there. Remove the VERCEL checks,
+// headers() and redirects() once the Vercel project is gone; on Cloudflare they live in
+// public/_headers and public/_redirects.
+const onVercel = Boolean(process.env.VERCEL);
+
 /** @type {import('next').NextConfig} */
-module.exports = {
+const vercelOnly = {
   // The feeds used to be API routes. Keep the old URLs working for existing subscribers.
   async redirects() {
     return [
@@ -27,6 +33,11 @@ module.exports = {
       },
     ];
   },
+};
+
+/** @type {import('next').NextConfig} */
+module.exports = {
+  ...(onVercel ? vercelOnly : { output: 'export' }),
   typescript: {
     // Disable type checking during dev builds for faster performance
     ignoreBuildErrors: true,

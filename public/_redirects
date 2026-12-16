@@ -1,0 +1,3 @@
+# The feeds used to be API routes. Keep the old URLs working for existing subscribers.
+/api/rss /rss.xml 301
+/api/sitemap /sitemap.xml 301
