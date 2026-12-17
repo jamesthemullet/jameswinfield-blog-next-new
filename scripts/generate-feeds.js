@@ -1,0 +1,112 @@
+// Writes public/rss.xml and public/sitemap.xml from WordPress before `next build`, so the feeds
+// are plain files that work on any host (including a static export) instead of API routes.
+// Runs as the `prebuild` script. Both files are build output and are git-ignored.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const SITE_URL = 'https://www.jameswinfield.co.uk';
+const STATIC_ROUTES = ['', '/blog', '/projects', '/timeline'];
+const RSS_ITEMS = 20;
+
+function escapeXml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/** @param {{ title?: string, slug: string, date: string, excerpt?: string }[]} posts newest first */
+function buildRss(posts) {
+  const items = posts
+    .map((post) => {
+      const url = `${SITE_URL}/posts/${post.slug}`;
+      const pubDate = new Date(post.date).toUTCString();
+      const excerpt = (post.excerpt ?? '').replace(/<[^>]*>/g, '');
+      return `    <item>
+      <title>${escapeXml(post.title ?? '')}</title>
+      <link>${url}</link>
+      <guid>${url}</guid>
+      <pubDate>${pubDate}</pubDate>
+      <description>${escapeXml(excerpt)}</description>
+    </item>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>James Winfield</title>
+    <link>${SITE_URL}</link>
+    <description>Posts by James Winfield</description>
+    <language>en-gb</language>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
+`;
+}
+
+/** @param {string[]} slugs */
+function buildSitemap(slugs) {
+  const urls = [
+    ...STATIC_ROUTES.map((route) => `${SITE_URL}${route}`),
+    ...slugs.map((slug) => `${SITE_URL}/posts/${slug}`),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`).join('\n')}
+</urlset>
+`;
+}
+
+const POSTS_QUERY = `
+  query FeedPosts {
+    posts(first: 10000, where: { orderby: { field: DATE, order: DESC } }) {
+      nodes {
+        title
+        slug
+        date
+        excerpt
+      }
+    }
+  }
+`;
+
+async function fetchPosts(apiUrl) {
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: POSTS_QUERY }),
+  });
+  if (!res.ok) {
+    throw new Error(`generate-feeds: WordPress returned ${res.status} ${res.statusText}`);
+  }
+  const json = await res.json();
+  if (json.errors) {
+    throw new Error(`generate-feeds: ${JSON.stringify(json.errors)}`);
+  }
+  return json.data?.posts?.nodes ?? [];
+}
+
+async function main() {
+  const apiUrl = process.env.WORDPRESS_API_URL;
+  if (!apiUrl) {
+    throw new Error('generate-feeds: WORDPRESS_API_URL is not set');
+  }
+  const posts = await fetchPosts(apiUrl);
+  const publicDir = path.join(__dirname, '..', 'public');
+  fs.writeFileSync(path.join(publicDir, 'rss.xml'), buildRss(posts.slice(0, RSS_ITEMS)));
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), buildSitemap(posts.map((p) => p.slug)));
+  console.log(`generate-feeds: wrote rss.xml and sitemap.xml (${posts.length} posts)`);
+}
+
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
+
+module.exports = { buildRss, buildSitemap, escapeXml };

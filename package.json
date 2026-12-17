@@ -1,7 +1,9 @@
 {
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "dev": "next",
+    "prebuild": "node scripts/generate-feeds.js",
     "build": "next build",
     "start": "next start",
     "lint": "biome check .",
@@ -13,7 +15,7 @@
   },
   "dependencies": {
     "@types/node": "24.19.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "classnames": "2.5.1",
     "date-fns": "4.4.0",

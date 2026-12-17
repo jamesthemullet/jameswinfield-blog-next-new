@@ -5,44 +5,18 @@ if (!process.env.WORDPRESS_API_URL) {
   `);
 }
 
+// The site is a static export served from Cloudflare. Headers and redirects live in
+// public/_headers and public/_redirects, because Next's headers()/redirects() need a server.
 /** @type {import('next').NextConfig} */
 module.exports = {
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        ],
-      },
-    ];
-  },
+  output: 'export',
   typescript: {
     // Disable type checking during dev builds for faster performance
     ignoreBuildErrors: true,
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: (process.env.WORDPRESS_API_URL.match(/(?!(w+)\.)\w*(?:\w+\.)+\w+/) || [])[0],
-      },
-      {
-        protocol: 'https',
-        hostname: '*.gravatar.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'blog.jameswinfield.co.uk',
-      },
-      {
-        protocol: 'https',
-        hostname: 'awesomescreenshot.s3.amazonaws.com',
-      },
-    ],
+    // Resized by WordPress's free image CDN rather than Vercel's paid image optimisation.
+    loader: 'custom',
+    loaderFile: './lib/imageLoader.ts',
   },
 };

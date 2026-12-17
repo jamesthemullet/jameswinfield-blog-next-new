@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <link rel="alternate" type="application/rss+xml" title="James Winfield" href="/api/rss" />
+        <link rel="alternate" type="application/rss+xml" title="James Winfield" href="/rss.xml" />
       </Head>
       <body>
         <Main />

@@ -14,7 +14,7 @@ export default function Footer({ socials }: FooterProps) {
         <div className="flexbox-row text-white text-xl font-bold">
           <div dangerouslySetInnerHTML={{ __html: sanitize(socials?.content ?? '') }} />
           <a
-            href="/api/rss"
+            href="/rss.xml"
             aria-label="RSS feed"
             className="inline-flex items-center ml-4"
             target="_blank"

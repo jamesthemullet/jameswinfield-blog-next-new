@@ -89,6 +89,42 @@ export function buildPersonJsonLd(params: {
   };
 }
 
+function slugWords(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .split('-')
+    .filter(Boolean);
+}
+
+function containsWordSequence(haystack: string[], needle: string[]): boolean {
+  if (needle.length === 0) return false;
+  for (let i = 0; i <= haystack.length - needle.length; i++) {
+    if (needle.every((word, j) => haystack[i + j] === word)) return true;
+  }
+  return false;
+}
+
+type MatchablePost = {
+  slug: string;
+  title?: string;
+  content?: string;
+};
+
+export function getMatchingProject<T extends ProjectProps>(
+  post: MatchablePost,
+  projects: T[],
+): T | undefined {
+  const haystack = [post.slug, post.title, post.content]
+    .filter(Boolean)
+    .flatMap((value) => slugWords(value as string));
+
+  return projects.find((project) => {
+    const needle = slugWords(project.name);
+    return needle.length > 0 && containsWordSequence(haystack, needle);
+  });
+}
+
 type RelatedPostCandidate = {
   node: {
     slug: string;
