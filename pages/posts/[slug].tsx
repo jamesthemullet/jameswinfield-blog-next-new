@@ -14,6 +14,7 @@ import PostHeader from '../../components/post-header';
 import PostHiringCta from '../../components/post-hiring-cta';
 import ReadingProgress from '../../components/reading-progress';
 import RelatedPosts from '../../components/related-posts';
+import RelatedProject from '../../components/related-project';
 import SectionSeparator from '../../components/section-separator';
 import Tags from '../../components/tags';
 import {
@@ -23,7 +24,9 @@ import {
   type PostPreviewData,
 } from '../../lib/api';
 import { POST_FALLBACK, REVALIDATE_INFREQUENT } from '../../lib/constants';
-import { buildArticleJsonLd } from '../../lib/utils';
+import type { ProjectProps } from '../../lib/types';
+import { buildArticleJsonLd, getMatchingProject } from '../../lib/utils';
+import projects from '../../projects.json';
 
 const Comments = dynamic(() => import('../../components/comments'), { ssr: false });
 const CommentForm = dynamic(() => import('../../components/commentForm'), { ssr: false });
@@ -115,6 +118,10 @@ export default function Post({ post, posts, preview, socials }: PostProps) {
     return <ErrorPage statusCode={404} />;
   }
 
+  const matchingProject = post?.slug
+    ? getMatchingProject(post, projects as ProjectProps[])
+    : undefined;
+
   const articleJsonLd =
     post?.slug && post?.title
       ? buildArticleJsonLd({
@@ -158,6 +165,7 @@ export default function Post({ post, posts, preview, socials }: PostProps) {
               />
               <PostBody content={post.content} />
               <footer>{post.tags?.edges?.length > 0 && <Tags tags={post.tags} />}</footer>
+              {matchingProject && <RelatedProject project={matchingProject} />}
               <PostHiringCta />
               <Comments comments={commentData} />
               <CommentForm

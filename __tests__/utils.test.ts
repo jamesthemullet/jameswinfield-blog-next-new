@@ -4,6 +4,7 @@ import {
   buildPersonJsonLd,
   filterRecentPosts,
   getMatchingProject,
+  getPostsAboutProject,
   getRelatedPosts,
 } from '../lib/utils';
 
@@ -287,5 +288,26 @@ describe('getMatchingProject', () => {
     const post = { slug: 'world-of-winfield', title: 'World Of Winfield' };
 
     expect(getMatchingProject(post, [])).toBeUndefined();
+  });
+});
+
+describe('getPostsAboutProject', () => {
+  const pubdb = project('PubDB');
+
+  it('returns posts that mention the project', () => {
+    const match = { slug: 'why-i-built-pubdb', title: 'Why I built it' };
+    const unrelated = { slug: 'unrelated-post', title: 'Something else entirely' };
+
+    expect(getPostsAboutProject(pubdb, [match, unrelated])).toEqual([match]);
+  });
+
+  it('returns an empty list when no post mentions the project', () => {
+    const unrelated = { slug: 'unrelated-post', title: 'Something else entirely' };
+
+    expect(getPostsAboutProject(pubdb, [unrelated])).toEqual([]);
+  });
+
+  it('returns an empty list for an empty posts list', () => {
+    expect(getPostsAboutProject(pubdb, [])).toEqual([]);
   });
 });
