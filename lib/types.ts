@@ -31,6 +31,7 @@ type NodeProps = {
   author: AuthorProps;
   content: string;
   id: Key;
+  tags?: TagsProps['tags'];
 };
 
 export type PostTitle = {
