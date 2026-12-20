@@ -59,7 +59,7 @@ the cookie flag needs a few lines of Worker code.
 ### 5. Railway foundations — *Fun*
 A hidden `/railway` page, plus the data the Railway is built from. No visible change for visitors.
 
-- [ ] Cookie gate in a small Cloudflare Worker (`cloudflare/worker.js`, routed with
+- [x] Cookie gate in a small Cloudflare Worker (`cloudflare/worker.js`, routed with
   `run_worker_first: ["/railway*"]`): `/railway` returns 404 unless the `railway=on` cookie is set,
   and `/railway?unlock=<word>` sets it. The word is the `RAILWAY_UNLOCK_WORD` Worker secret, compared
   in constant time. Every other path is served straight from the static files. Placeholder page,
