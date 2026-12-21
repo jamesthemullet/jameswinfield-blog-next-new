@@ -74,20 +74,39 @@ const POSTS_QUERY = `
   }
 `;
 
-async function fetchPosts(apiUrl) {
+async function requestPosts(apiUrl) {
   const res = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: POSTS_QUERY }),
   });
-  if (!res.ok) {
-    throw new Error(`generate-feeds: WordPress returned ${res.status} ${res.statusText}`);
+  const body = await res.text();
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!res.ok || !contentType.includes('json')) {
+    // A firewall or bot check can answer with an HTML page, even with a 200: show what it says.
+    const preview = body.replace(/\s+/g, ' ').slice(0, 500);
+    throw new Error(
+      `generate-feeds: WordPress returned ${res.status} ${res.statusText} (${contentType}): ${preview}`,
+    );
   }
-  const json = await res.json();
+  const json = JSON.parse(body);
   if (json.errors) {
     throw new Error(`generate-feeds: ${JSON.stringify(json.errors)}`);
   }
   return json.data?.posts?.nodes ?? [];
+}
+
+/** Retries, because WordPress intermittently blocks requests from CI build machines. */
+async function fetchPosts(apiUrl, retryDelaysMs = [2000, 5000, 10000]) {
+  for (const delay of retryDelaysMs) {
+    try {
+      return await requestPosts(apiUrl);
+    } catch (error) {
+      console.warn(`${error.message}\ngenerate-feeds: retrying in ${delay}ms`);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return requestPosts(apiUrl);
 }
 
 async function main() {
@@ -109,4 +128,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildRss, buildSitemap, escapeXml };
+module.exports = { buildRss, buildSitemap, escapeXml, fetchPosts };

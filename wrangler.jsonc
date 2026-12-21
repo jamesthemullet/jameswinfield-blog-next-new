@@ -1,10 +1,16 @@
 // Cloudflare Workers static assets: `yarn build` writes the static export to ./out.
+// The Worker only runs ahead of the assets for /railway (cookie gate); every other
+// path is served straight from the static files. Set the RAILWAY_UNLOCK_WORD secret
+// with `wrangler secret put RAILWAY_UNLOCK_WORD` to enable /railway?unlock=<word>.
 {
   "name": "jameswinfield-blog",
   "compatibility_date": "2026-12-16",
+  "main": "cloudflare/worker.ts",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": ["/railway*"]
   },
   // Required by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}
