@@ -1,4 +1,4 @@
-import { buildRss, buildSitemap, escapeXml } from '../scripts/generate-feeds';
+import { buildRss, buildSitemap, escapeXml, fetchPosts } from '../scripts/generate-feeds';
 
 describe('buildSitemap', () => {
   it('includes the static routes and one <url> entry per post slug', () => {
@@ -47,5 +47,44 @@ describe('buildRss', () => {
 describe('escapeXml', () => {
   it('escapes all five XML special characters', () => {
     expect(escapeXml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&apos;');
+  });
+});
+
+describe('fetchPosts', () => {
+  const originalFetch = global.fetch;
+  const reply = (body: string, contentType: string) => ({
+    ok: true,
+    status: 200,
+    statusText: 'OK',
+    headers: { get: () => contentType },
+    text: async () => body,
+  });
+  const blocked = reply('<!DOCTYPE html>\n<title>Blocked</title>', 'text/html');
+  const posts = [{ title: 'A', slug: 'a', date: '2026-01-01' }];
+  const good = reply(JSON.stringify({ data: { posts: { nodes: posts } } }), 'application/json');
+
+  beforeEach(() => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('retries when WordPress answers with an HTML page', async () => {
+    const mock = jest.fn().mockResolvedValueOnce(blocked).mockResolvedValueOnce(good);
+    global.fetch = mock as unknown as typeof fetch;
+    await expect(fetchPosts('https://wp.test/graphql', [0])).resolves.toEqual(posts);
+    expect(mock).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails with the start of the page once retries run out', async () => {
+    const mock = jest.fn().mockResolvedValue(blocked);
+    global.fetch = mock as unknown as typeof fetch;
+    await expect(fetchPosts('https://wp.test/graphql', [0])).rejects.toThrow(
+      '200 OK (text/html): <!DOCTYPE html> <title>Blocked</title>',
+    );
+    expect(mock).toHaveBeenCalledTimes(2);
   });
 });
