@@ -80,7 +80,8 @@ jobs:
           echo "Chrome: ${{ steps.setup-chrome.outputs.chrome-version }}"
           echo "chromedriver: ${{ steps.setup-chrome.outputs.chromedriver-version }}"
       - run: yarn run build
-      - run: yarn dev & npx wait-on http://localhost:3000
+      # Scan the static export, not `next dev`: the dev overlay (nextjs-portal) fails axe's region rule.
+      - run: npx --yes serve@14 out -l 3000 & npx wait-on http://localhost:3000
       - name: Run axe
         run: |
           npx --yes @axe-core/cli http://localhost:3000/ \
