@@ -28,7 +28,7 @@ improving existing pages rather than building new ones.
 
 - [x] A matching function keying posts to `projects.json` entries by name/slug — pure function +
   tests.
-- [ ] A "related project" callout on the post page, and a "posts about this" link on `projects.tsx`.
+- [x] A "related project" callout on the post page, and a "posts about this" link on `projects.tsx`.
 
 ### 3. Article structured data — *Acquisition, SEO*
 Article/Person structured data on blog posts and the homepage so search engines understand

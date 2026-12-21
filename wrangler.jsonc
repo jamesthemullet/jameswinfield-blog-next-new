@@ -11,5 +11,7 @@
     "not_found_handling": "404-page",
     "binding": "ASSETS",
     "run_worker_first": ["/railway*"]
-  }
+  },
+  // Required by `wrangler preview`, which Workers Builds runs for non-production branches.
+  "previews": {}
 }

@@ -187,6 +187,22 @@ export async function getAllPostsWithSlug() {
   return data?.posts;
 }
 
+export async function getAllPostsForProjectMatching(): Promise<PostsConnection | undefined> {
+  const data = await fetchAPI(`
+    {
+      posts(first: 10000) {
+        edges {
+          node {
+            slug
+            title
+          }
+        }
+      }
+    }
+  `);
+  return data?.posts;
+}
+
 export async function getAllPostsForHome(preview: boolean): Promise<PostsConnection | undefined> {
   const data = await fetchAPI(
     `

@@ -105,7 +105,7 @@ function containsWordSequence(haystack: string[], needle: string[]): boolean {
   return false;
 }
 
-type MatchablePost = {
+export type MatchablePost = {
   slug: string;
   title?: string;
   content?: string;
@@ -123,6 +123,13 @@ export function getMatchingProject<T extends ProjectProps>(
     const needle = slugWords(project.name);
     return needle.length > 0 && containsWordSequence(haystack, needle);
   });
+}
+
+export function getPostsAboutProject<T extends MatchablePost>(
+  project: ProjectProps,
+  posts: T[],
+): T[] {
+  return posts.filter((post) => getMatchingProject(post, [project]) !== undefined);
 }
 
 type RelatedPostCandidate = {
