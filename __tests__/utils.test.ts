@@ -244,7 +244,7 @@ describe('getRelatedPosts', () => {
 });
 
 function project(name: string): ProjectProps {
-  return { name, why: '', learn: '', different: '' };
+  return { name, why: '', learn: '', different: '', zone: 'city' };
 }
 
 describe('getMatchingProject', () => {

@@ -123,6 +123,8 @@ export type HeroPostProps = {
   slug: string;
 };
 
+export type Zone = 'city' | 'suburbs' | 'countryside';
+
 export type ProjectProps = {
   name: string;
   builtAt?: string;
@@ -131,6 +133,7 @@ export type ProjectProps = {
   different: string;
   screenshot?: string;
   technologies?: string[];
+  zone: Zone;
 };
 
 export type CreatedComment = {

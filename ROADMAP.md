@@ -65,7 +65,7 @@ A hidden `/railway` page, plus the data the Railway is built from. No visible ch
   in constant time. Every other path is served straight from the static files. Placeholder page,
   `noindex`, left out of the sitemap. Includes tests. *(The site is a static export, so Next's
   `proxy.ts` can't run; this replaces it.)*
-- [ ] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
+- [x] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
   `ProjectProps`. Tests fail if a project has none. No UI change.
 - [ ] Line config: types for Line, Stop and Zone, plus a config listing the Projects Line (from
   `projects.json`) and the first Blog Line (from one WordPress category). Validation tests.
