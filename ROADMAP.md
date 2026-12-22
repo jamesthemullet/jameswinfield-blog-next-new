@@ -47,6 +47,20 @@ matcher (feature 1) can use instead of ad-hoc heuristics.
 - [ ] A tag listing page and per-tag filtered view.
 - [ ] Tag chips shown on each post, linking to the tag page.
 
+### 4b. Expand the projects — *Acquisition, Engagement*
+More projects, more about each one, and a page of its own for each. **Do this before feature 5's
+line config step**, so the Projects Line is planned around the real number of projects. Every new
+project needs a `zone` (feature 5).
+
+- [ ] Add optional `url`, `repo` and `status` (`live` | `in progress` | `retired`) fields to
+  `ProjectProps`, fill them in for the existing projects, and show them on `/projects`. Includes tests.
+- [ ] Add the projects missing from `projects.json`, one PR per project or small batch. **Needs James:**
+  he picks the projects and writes each one's why, learn and different text; don't invent it.
+- [ ] `/projects/[slug]` pages, built ahead of time from `projects.json`: slug helper, page with
+  title, description and structured data, and sitemap entries in `scripts/generate-feeds.js`.
+  Includes tests.
+- [ ] Link to the new pages from `/projects` and from the related-project callout on posts.
+
 ### The Railway (features 5–9)
 The site's content as a model railway that becomes the homepage: **Central** in the middle, with
 **Lines** running out through City, Suburbs and Countryside **Zones**, **Stations** for projects,
@@ -166,4 +180,4 @@ is done, a Cloudflare build needs `"packageManager": "yarn@1.22.22"` to stay on 
 - [ ] Update docs and scripts for Yarn 4 commands (`yarn upgrade` → `yarn up`, README setup steps).
 
 ---
-*James Winfield — product roadmap, updated 14 December 2026*
+*James Winfield — product roadmap, updated 22 December 2026*
