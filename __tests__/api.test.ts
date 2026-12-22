@@ -1,4 +1,4 @@
-import { createComment } from '../lib/api';
+import { createComment, getAllPostsForHome } from '../lib/api';
 
 function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unknown> }) {
   const fetchMock = jest.fn().mockResolvedValue({
@@ -55,5 +55,35 @@ describe('createComment', () => {
     await expect(createComment(1, 'Alice', 'alice@example.com', '', 'Great post!')).rejects.toThrow(
       'Failed to create comment',
     );
+  });
+});
+
+describe('getAllPostsForHome', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('requests each post tags and returns them', async () => {
+    const posts = {
+      edges: [
+        {
+          node: {
+            title: 'A post',
+            slug: 'a-post',
+            tags: { edges: [{ node: { name: 'nextjs' } }] },
+          },
+        },
+      ],
+    };
+    const fetchMock = mockFetchOnce({
+      json: async () => ({ data: { posts } }),
+    });
+
+    const result = await getAllPostsForHome(false);
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.query).toContain('tags');
+    expect(result).toEqual(posts);
+    expect(result?.edges[0].node.tags.edges[0].node.name).toBe('nextjs');
   });
 });

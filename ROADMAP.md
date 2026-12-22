@@ -43,7 +43,7 @@ authorship and content type.
 A simple tag taxonomy across posts, with a tag listing page — the foundation the related-posts
 matcher (feature 1) can use instead of ad-hoc heuristics.
 
-- [ ] Add a `tags` field to post frontmatter/metadata — schema-only change, no UI.
+- [x] Add a `tags` field to post frontmatter/metadata — schema-only change, no UI.
 - [ ] A tag listing page and per-tag filtered view.
 - [ ] Tag chips shown on each post, linking to the tag page.
 

@@ -233,6 +233,13 @@ export async function getAllPostsForHome(preview: boolean): Promise<PostsConnect
                 }
               }
             }
+            tags {
+              edges {
+                node {
+                  name
+                }
+              }
+            }
           }
         }
       }
