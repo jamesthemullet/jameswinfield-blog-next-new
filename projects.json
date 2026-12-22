@@ -82,5 +82,157 @@
       "Nodemon"
     ],
     "zone": "city"
+  },
+  {
+    "name": "Croydon Chicken Mile",
+    "builtAt": "2026-03-21",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Leaflet", "Vitest", "Playwright", "Biome"],
+    "zone": "countryside"
+  },
+  {
+    "name": "Random Holiday",
+    "builtAt": "2026-06-30",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Stripe",
+      "Vitest",
+      "Playwright",
+      "ESLint",
+      "Prettier"
+    ],
+    "zone": "countryside"
+  },
+  {
+    "name": "PubDB",
+    "builtAt": "2025-07-15",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Next.js", "React", "TypeScript", "Vitest", "Playwright", "Biome"],
+    "zone": "city"
+  },
+  {
+    "name": "Eating Croydon",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Cloudflare Workers", "Vitest", "Biome"],
+    "zone": "countryside"
+  },
+  {
+    "name": "20Twenty Score",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Emotion",
+      "Prisma",
+      "PostgreSQL",
+      "Stripe",
+      "Jest",
+      "Playwright",
+      "Biome"
+    ],
+    "zone": "suburbs"
+  },
+  {
+    "name": "London List",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "GraphQL",
+      "Strapi",
+      "PostgreSQL",
+      "Stripe",
+      "Leaflet",
+      "Jest",
+      "Playwright",
+      "Biome"
+    ],
+    "zone": "suburbs"
+  },
+  {
+    "name": "Office Bingo",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Cloudflare Workers", "Vitest", "Playwright", "Biome"],
+    "zone": "suburbs"
+  },
+  {
+    "name": "Croydon Tourist Board",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Vitest", "Biome"],
+    "zone": "countryside"
+  },
+  {
+    "name": "Theatre DB",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Cloudflare Workers", "Vitest", "Biome"],
+    "zone": "suburbs"
+  },
+  {
+    "name": "Fish Out Dolan Out",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": ["Astro", "TypeScript", "Cloudflare Workers", "Vitest", "Biome"],
+    "zone": "countryside"
+  },
+  {
+    "name": "Wordlol",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Emotion",
+      "Express",
+      "PostgreSQL",
+      "Playwright",
+      "ESLint",
+      "Prettier"
+    ],
+    "zone": "countryside"
+  },
+  {
+    "name": "Clothes Selector",
+    "why": "",
+    "learn": "",
+    "different": "",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Emotion",
+      "Express",
+      "PostgreSQL",
+      "Vitest",
+      "Playwright",
+      "ESLint",
+      "Prettier"
+    ],
+    "zone": "suburbs"
   }
 ]
