@@ -12,6 +12,7 @@ function project(overrides: Partial<ProjectProps>): ProjectProps {
     why: '',
     learn: '',
     different: '',
+    zone: 'city',
     ...overrides,
   };
 }
