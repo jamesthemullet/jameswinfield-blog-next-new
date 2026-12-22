@@ -28,7 +28,7 @@ improving existing pages rather than building new ones.
 
 - [x] A matching function keying posts to `projects.json` entries by name/slug — pure function +
   tests.
-- [ ] A "related project" callout on the post page, and a "posts about this" link on `projects.tsx`.
+- [x] A "related project" callout on the post page, and a "posts about this" link on `projects.tsx`.
 
 ### 3. Article structured data — *Acquisition, SEO*
 Article/Person structured data on blog posts and the homepage so search engines understand
@@ -47,6 +47,20 @@ matcher (feature 1) can use instead of ad-hoc heuristics.
 - [ ] A tag listing page and per-tag filtered view.
 - [ ] Tag chips shown on each post, linking to the tag page.
 
+### 4b. Expand the projects — *Acquisition, Engagement*
+More projects, more about each one, and a page of its own for each. **Do this before feature 5's
+line config step**, so the Projects Line is planned around the real number of projects. Every new
+project needs a `zone` (feature 5).
+
+- [ ] Add optional `url`, `repo` and `status` (`live` | `in progress` | `retired`) fields to
+  `ProjectProps`, fill them in for the existing projects, and show them on `/projects`. Includes tests.
+- [ ] Add the projects missing from `projects.json`, one PR per project or small batch. **Needs James:**
+  he picks the projects and writes each one's why, learn and different text; don't invent it.
+- [ ] `/projects/[slug]` pages, built ahead of time from `projects.json`: slug helper, page with
+  title, description and structured data, and sitemap entries in `scripts/generate-feeds.js`.
+  Includes tests.
+- [ ] Link to the new pages from `/projects` and from the related-project callout on posts.
+
 ### The Railway (features 5–9)
 The site's content as a model railway that becomes the homepage: **Central** in the middle, with
 **Lines** running out through City, Suburbs and Countryside **Zones**, **Stations** for projects,
@@ -59,13 +73,13 @@ the cookie flag needs a few lines of Worker code.
 ### 5. Railway foundations — *Fun*
 A hidden `/railway` page, plus the data the Railway is built from. No visible change for visitors.
 
-- [ ] Cookie gate in a small Cloudflare Worker (`cloudflare/worker.js`, routed with
+- [x] Cookie gate in a small Cloudflare Worker (`cloudflare/worker.js`, routed with
   `run_worker_first: ["/railway*"]`): `/railway` returns 404 unless the `railway=on` cookie is set,
   and `/railway?unlock=<word>` sets it. The word is the `RAILWAY_UNLOCK_WORD` Worker secret, compared
   in constant time. Every other path is served straight from the static files. Placeholder page,
   `noindex`, left out of the sitemap. Includes tests. *(The site is a static export, so Next's
   `proxy.ts` can't run; this replaces it.)*
-- [ ] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
+- [x] Add a `zone` field (`city` | `suburbs` | `countryside`) to every `projects.json` entry and to
   `ProjectProps`. Tests fail if a project has none. No UI change.
 - [ ] Line config: types for Line, Stop and Zone, plus a config listing the Projects Line (from
   `projects.json`) and the first Blog Line (from one WordPress category). Validation tests.
@@ -166,4 +180,4 @@ is done, a Cloudflare build needs `"packageManager": "yarn@1.22.22"` to stay on 
 - [ ] Update docs and scripts for Yarn 4 commands (`yarn upgrade` → `yarn up`, README setup steps).
 
 ---
-*James Winfield — product roadmap, updated 14 December 2026*
+*James Winfield — product roadmap, updated 22 December 2026*
