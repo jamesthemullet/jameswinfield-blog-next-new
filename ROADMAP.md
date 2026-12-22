@@ -52,7 +52,7 @@ More projects, more about each one, and a page of its own for each. **Do this be
 line config step**, so the Projects Line is planned around the real number of projects. Every new
 project needs a `zone` (feature 5).
 
-- [ ] Add optional `url`, `repo` and `status` (`live` | `in progress` | `retired`) fields to
+- [x] Add optional `url`, `repo` and `status` (`live` | `in progress` | `retired`) fields to
   `ProjectProps`, fill them in for the existing projects, and show them on `/projects`. Includes tests.
 - [ ] Add the projects missing from `projects.json`, one PR per project or small batch. **Needs James:**
   he picks the projects and writes each one's why, learn and different text; don't invent it.

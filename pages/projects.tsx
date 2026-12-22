@@ -75,7 +75,14 @@ export default function Projects({ page, socials, posts }: ProjectsProps) {
         <div className="grid grid-cols-1 gap-4 mb-12 max-w-4xl mx-auto mt-4">
           {filteredProjects.map((project) => (
             <article key={project.name} className="pt-4 border-t-2 border-my-blue ">
-              <h2 className="text-3xl font-bold mb-2">{project.name}</h2>
+              <div className="flex flex-wrap items-center gap-3 mb-2">
+                <h2 className="text-3xl font-bold">{project.name}</h2>
+                {project.status && (
+                  <span className="text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-gray-100 text-gray-800">
+                    {project.status}
+                  </span>
+                )}
+              </div>
               {project.screenshot && (
                 <div className="mt-4">
                   <Image
@@ -108,6 +115,28 @@ export default function Projects({ page, socials, posts }: ProjectsProps) {
               <p className="mt-2">{project.learn || 'Coming soon...'}</p>
               <h3 className="text-xl font-bold mt-4">What would I do differently next time?</h3>
               <p className="mt-2">{project.different || 'Coming soon...'}</p>
+              {(project.url || project.repo) && (
+                <p className="mt-4 flex flex-wrap gap-4">
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline hover:text-my-blue transition-colors">
+                      Visit site &rarr;
+                    </a>
+                  )}
+                  {project.repo && (
+                    <a
+                      href={project.repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline hover:text-my-blue transition-colors">
+                      View code &rarr;
+                    </a>
+                  )}
+                </p>
+              )}
               {postAboutProject.has(project.name) && (
                 <p className="mt-4">
                   <Link

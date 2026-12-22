@@ -81,7 +81,8 @@
       "ts-node",
       "Nodemon"
     ],
-    "zone": "city"
+    "zone": "city",
+    "status": "in progress"
   },
   {
     "name": "Croydon Chicken Mile",
