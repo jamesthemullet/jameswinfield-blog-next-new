@@ -402,6 +402,7 @@ export async function getPostAndMorePosts(
         edges {
           node {
             name
+            slug
           }
         }
       }
