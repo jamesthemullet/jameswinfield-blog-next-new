@@ -44,7 +44,7 @@ A simple tag taxonomy across posts, with a tag listing page — the foundation t
 matcher (feature 1) can use instead of ad-hoc heuristics.
 
 - [x] Add a `tags` field to post frontmatter/metadata — schema-only change, no UI.
-- [ ] A tag listing page and per-tag filtered view.
+- [x] A tag listing page and per-tag filtered view.
 - [ ] Tag chips shown on each post, linking to the tag page.
 
 ### 4b. Expand the projects — *Acquisition, Engagement*
