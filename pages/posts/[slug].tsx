@@ -63,6 +63,7 @@ type PostProps = {
       edges: {
         node: {
           name: string;
+          slug: string;
         };
       }[];
     };

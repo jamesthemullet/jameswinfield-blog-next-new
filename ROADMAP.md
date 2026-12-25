@@ -45,7 +45,7 @@ matcher (feature 1) can use instead of ad-hoc heuristics.
 
 - [x] Add a `tags` field to post frontmatter/metadata — schema-only change, no UI.
 - [x] A tag listing page and per-tag filtered view.
-- [ ] Tag chips shown on each post, linking to the tag page.
+- [x] Tag chips shown on each post, linking to the tag page.
 
 ### 4b. Expand the projects — *Acquisition, Engagement*
 More projects, more about each one, and a page of its own for each. **Do this before feature 5's

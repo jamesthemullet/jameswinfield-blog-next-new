@@ -43,6 +43,7 @@ export type TagsProps = {
     edges: {
       node: {
         name: string;
+        slug: string;
       };
     }[];
   };
