@@ -32,6 +32,15 @@ type PostAndMorePosts = {
   posts: PostsConnection;
 };
 
+type TagsConnection = {
+  edges: { node: { name: string; slug: string } }[];
+};
+
+type PostsByTag = {
+  tag: { name: string; slug: string };
+  posts: PostsConnection;
+};
+
 type CommentResult = {
   author: { node: { email: string; id: string; name: string; url: string } };
   content: string;
@@ -233,6 +242,13 @@ export async function getAllPostsForHome(preview: boolean): Promise<PostsConnect
                 }
               }
             }
+            tags {
+              edges {
+                node {
+                  name
+                }
+              }
+            }
           }
         }
       }
@@ -247,6 +263,76 @@ export async function getAllPostsForHome(preview: boolean): Promise<PostsConnect
   );
 
   return data?.posts;
+}
+
+export async function getAllTags(): Promise<TagsConnection | undefined> {
+  const data = await fetchAPI(`
+    {
+      tags(first: 1000) {
+        edges {
+          node {
+            name
+            slug
+          }
+        }
+      }
+    }
+  `);
+  return data?.tags;
+}
+
+export async function getPostsByTag(slug: string): Promise<PostsByTag | undefined> {
+  const data = await fetchAPI(
+    `
+    query PostsByTag($slug: [String]) {
+      tags(first: 1, where: { slug: $slug }) {
+        edges {
+          node {
+            name
+            slug
+          }
+        }
+      }
+      posts(first: 100, where: { tagSlugIn: $slug, orderby: { field: DATE, order: DESC } }) {
+        edges {
+          node {
+            title
+            excerpt
+            slug
+            date
+            featuredImage {
+              node {
+                sourceUrl
+                mediaDetails {
+                  height
+                  width
+                }
+              }
+            }
+            author {
+              node {
+                name
+                firstName
+                lastName
+                avatar {
+                  url
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `,
+    {
+      variables: { slug: [slug] },
+    },
+  );
+
+  const tag = data?.tags?.edges?.[0]?.node;
+  if (!tag) return undefined;
+
+  return { tag, posts: data.posts };
 }
 
 export async function getPostAndMorePosts(
@@ -316,6 +402,7 @@ export async function getPostAndMorePosts(
         edges {
           node {
             name
+            slug
           }
         }
       }
