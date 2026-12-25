@@ -1,7 +1,8 @@
-import type { ProjectProps, Zone } from '../lib/types';
+import type { ProjectProps, ProjectStatus, Zone } from '../lib/types';
 import data from '../projects.json';
 
 const VALID_ZONES: Zone[] = ['city', 'suburbs', 'countryside'];
+const VALID_STATUSES: ProjectStatus[] = ['live', 'in progress', 'retired'];
 
 describe('projects.json zones', () => {
   const projects = data as ProjectProps[];
@@ -14,6 +15,22 @@ describe('projects.json zones', () => {
     '%s has a valid zone',
     (_name, zone) => {
       expect(VALID_ZONES).toContain(zone);
+    },
+  );
+});
+
+describe('projects.json status', () => {
+  const projects = data as ProjectProps[];
+  const projectsWithStatus = projects.filter((project) => project.status !== undefined);
+
+  it('has at least one project with a status set', () => {
+    expect(projectsWithStatus.length).toBeGreaterThan(0);
+  });
+
+  it.each(projectsWithStatus.map((project) => [project.name, project.status]))(
+    '%s has a valid status when set',
+    (_name, status) => {
+      expect(VALID_STATUSES).toContain(status);
     },
   );
 });

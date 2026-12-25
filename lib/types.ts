@@ -127,6 +127,8 @@ export type HeroPostProps = {
 
 export type Zone = 'city' | 'suburbs' | 'countryside';
 
+export type ProjectStatus = 'live' | 'in progress' | 'retired';
+
 export type ProjectProps = {
   name: string;
   builtAt?: string;
@@ -136,6 +138,9 @@ export type ProjectProps = {
   screenshot?: string;
   technologies?: string[];
   zone: Zone;
+  url?: string;
+  repo?: string;
+  status?: ProjectStatus;
 };
 
 export type CreatedComment = {
