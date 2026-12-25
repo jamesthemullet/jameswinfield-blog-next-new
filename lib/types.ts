@@ -143,6 +143,24 @@ export type ProjectProps = {
   status?: ProjectStatus;
 };
 
+export type StopKind = 'station' | 'halt';
+
+export type Stop = {
+  id: string;
+  name: string;
+  kind: StopKind;
+  zone: Zone;
+  href: string;
+};
+
+export type LineSource = { kind: 'projects' } | { kind: 'wordpress-category'; category: string };
+
+export type Line = {
+  name: string;
+  slug: string;
+  source: LineSource;
+};
+
 export type CreatedComment = {
   author: {
     node: {
