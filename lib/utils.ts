@@ -132,6 +132,34 @@ export function getPostsAboutProject<T extends MatchablePost>(
   return posts.filter((post) => getMatchingProject(post, [project]) !== undefined);
 }
 
+export function projectSlug(name: string): string {
+  return slugWords(name).join('-');
+}
+
+export function findProjectBySlug<T extends ProjectProps>(
+  slug: string,
+  projects: T[],
+): T | undefined {
+  return projects.find((project) => projectSlug(project.name) === slug);
+}
+
+export function buildProjectJsonLd(params: {
+  name: string;
+  url: string;
+  description?: string;
+  imageUrl?: string;
+}): Record<string, unknown> {
+  const { name, url, description, imageUrl } = params;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name,
+    url,
+    ...(description ? { description } : {}),
+    ...(imageUrl ? { image: imageUrl } : {}),
+  };
+}
+
 type RelatedPostCandidate = {
   node: {
     slug: string;
