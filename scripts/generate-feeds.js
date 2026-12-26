@@ -48,11 +48,23 @@ ${items}
 `;
 }
 
-/** @param {string[]} slugs */
-function buildSitemap(slugs) {
+/** Mirrors lib/utils.ts's projectSlug, kept local since this script runs outside the TS build. */
+function projectSlug(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * @param {string[]} slugs post slugs
+ * @param {{ name: string }[]} projects
+ */
+function buildSitemap(slugs, projects = []) {
   const urls = [
     ...STATIC_ROUTES.map((route) => `${SITE_URL}${route}`),
     ...slugs.map((slug) => `${SITE_URL}/posts/${slug}`),
+    ...projects.map((project) => `${SITE_URL}/projects/${projectSlug(project.name)}`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -115,9 +127,16 @@ async function main() {
     throw new Error('generate-feeds: WORDPRESS_API_URL is not set');
   }
   const posts = await fetchPosts(apiUrl);
+  const projects = require('../projects.json');
   const publicDir = path.join(__dirname, '..', 'public');
   fs.writeFileSync(path.join(publicDir, 'rss.xml'), buildRss(posts.slice(0, RSS_ITEMS)));
-  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), buildSitemap(posts.map((p) => p.slug)));
+  fs.writeFileSync(
+    path.join(publicDir, 'sitemap.xml'),
+    buildSitemap(
+      posts.map((p) => p.slug),
+      projects,
+    ),
+  );
   console.log(`generate-feeds: wrote rss.xml and sitemap.xml (${posts.length} posts)`);
 }
 

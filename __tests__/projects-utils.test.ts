@@ -1,8 +1,11 @@
 import type { ProjectProps } from '../lib/types';
 import {
+  buildProjectJsonLd,
   filterProjectsByTech,
+  findProjectBySlug,
   formatBuildDate,
   getAllTechnologies,
+  projectSlug,
   sortProjectsByBuildDate,
 } from '../lib/utils';
 
@@ -102,5 +105,61 @@ describe('formatBuildDate', () => {
 
   it('returns null for an invalid date string', () => {
     expect(formatBuildDate('not-a-date')).toBeNull();
+  });
+});
+
+describe('projectSlug', () => {
+  it('lowercases and hyphenates the project name', () => {
+    expect(projectSlug('PubDB API')).toBe('pubdb-api');
+  });
+
+  it('collapses punctuation and extra spaces into single hyphens', () => {
+    expect(projectSlug("20Twenty Score!  'Final'")).toBe('20twenty-score-final');
+  });
+});
+
+describe('findProjectBySlug', () => {
+  const projects = [project({ name: 'PubDB API' }), project({ name: 'Office Bingo' })];
+
+  it('returns the project whose name matches the slug', () => {
+    expect(findProjectBySlug('office-bingo', projects)?.name).toBe('Office Bingo');
+  });
+
+  it('returns undefined when no project matches', () => {
+    expect(findProjectBySlug('does-not-exist', projects)).toBeUndefined();
+  });
+});
+
+describe('buildProjectJsonLd', () => {
+  it('builds a CreativeWork entry with the optional fields included', () => {
+    expect(
+      buildProjectJsonLd({
+        name: 'PubDB API',
+        url: 'https://www.jameswinfield.co.uk/projects/pubdb-api',
+        description: 'A pub database API.',
+        imageUrl: 'https://www.jameswinfield.co.uk/images/pubdb.webp',
+      }),
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: 'PubDB API',
+      url: 'https://www.jameswinfield.co.uk/projects/pubdb-api',
+      description: 'A pub database API.',
+      image: 'https://www.jameswinfield.co.uk/images/pubdb.webp',
+    });
+  });
+
+  it('omits the optional fields when they are not given', () => {
+    expect(
+      buildProjectJsonLd({
+        name: 'PubDB API',
+        url: 'https://www.jameswinfield.co.uk/projects/pubdb-api',
+      }),
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: 'PubDB API',
+      url: 'https://www.jameswinfield.co.uk/projects/pubdb-api',
+    });
   });
 });
