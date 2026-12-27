@@ -85,7 +85,7 @@ A hidden `/railway` page, plus the data the Railway is built from. No visible ch
   `projects.json`) and the first Blog Line (from one WordPress category). Validation tests.
 - [x] Featured posts query: posts tagged `featured` for each Blog Line's category, newest first,
   at most 8 per Line. Tests use the mocked API.
-- [ ] `buildRailway()`: a pure function that turns the config and content into Stops placed in
+- [x] `buildRailway()`: a pure function that turns the config and content into Stops placed in
   Slots by Zone, and warns when a Line is full. Includes tests.
 
 ### 6. 2D network map — *Fun, Engagement*
