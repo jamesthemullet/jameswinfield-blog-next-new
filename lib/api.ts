@@ -23,12 +23,21 @@ export type PostPreviewData = {
 
 type PostNode = Record<string, unknown>;
 
-type PostsConnection = {
+export type PostsConnection = {
   edges: { node: PostNode }[];
 };
 
 type PostAndMorePosts = {
   post: PostNode & { slug: string };
+  posts: PostsConnection;
+};
+
+type TagsConnection = {
+  edges: { node: { name: string; slug: string } }[];
+};
+
+type PostsByTag = {
+  tag: { name: string; slug: string };
   posts: PostsConnection;
 };
 
@@ -187,11 +196,104 @@ export async function getAllPostsWithSlug() {
   return data?.posts;
 }
 
+export async function getAllPostsForProjectMatching(): Promise<PostsConnection | undefined> {
+  const data = await fetchAPI(`
+    {
+      posts(first: 10000) {
+        edges {
+          node {
+            slug
+            title
+          }
+        }
+      }
+    }
+  `);
+  return data?.posts;
+}
+
 export async function getAllPostsForHome(preview: boolean): Promise<PostsConnection | undefined> {
   const data = await fetchAPI(
     `
     query AllPosts {
       posts(first: 20, where: { orderby: { field: DATE, order: DESC } }) {
+        edges {
+          node {
+            title
+            excerpt
+            slug
+            date
+            featuredImage {
+              node {
+                sourceUrl
+                mediaDetails {
+                  height
+                  width
+                }
+              }
+            }
+            author {
+              node {
+                name
+                firstName
+                lastName
+                avatar {
+                  url
+                }
+              }
+            }
+            tags {
+              edges {
+                node {
+                  name
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `,
+    {
+      variables: {
+        onlyEnabled: !preview,
+        preview,
+      },
+    },
+  );
+
+  return data?.posts;
+}
+
+export async function getAllTags(): Promise<TagsConnection | undefined> {
+  const data = await fetchAPI(`
+    {
+      tags(first: 1000) {
+        edges {
+          node {
+            name
+            slug
+          }
+        }
+      }
+    }
+  `);
+  return data?.tags;
+}
+
+export async function getPostsByTag(slug: string): Promise<PostsByTag | undefined> {
+  const data = await fetchAPI(
+    `
+    query PostsByTag($slug: [String]) {
+      tags(first: 1, where: { slug: $slug }) {
+        edges {
+          node {
+            name
+            slug
+          }
+        }
+      }
+      posts(first: 100, where: { tagSlugIn: $slug, orderby: { field: DATE, order: DESC } }) {
         edges {
           node {
             title
@@ -223,13 +325,42 @@ export async function getAllPostsForHome(preview: boolean): Promise<PostsConnect
     }
   `,
     {
-      variables: {
-        onlyEnabled: !preview,
-        preview,
-      },
+      variables: { slug: [slug] },
     },
   );
 
+  const tag = data?.tags?.edges?.[0]?.node;
+  if (!tag) return undefined;
+
+  return { tag, posts: data.posts };
+}
+
+export async function getFeaturedPostsByCategory(
+  category: string,
+): Promise<PostsConnection | undefined> {
+  const data = await fetchAPI(
+    `
+    query FeaturedPostsByCategory($category: String!) {
+      posts(
+        first: 8
+        where: {
+          categoryName: $category
+          tagSlugIn: ["featured"]
+          orderby: { field: DATE, order: DESC }
+        }
+      ) {
+        edges {
+          node {
+            title
+            slug
+            date
+          }
+        }
+      }
+    }
+  `,
+    { variables: { category } },
+  );
   return data?.posts;
 }
 
@@ -300,6 +431,7 @@ export async function getPostAndMorePosts(
         edges {
           node {
             name
+            slug
           }
         }
       }

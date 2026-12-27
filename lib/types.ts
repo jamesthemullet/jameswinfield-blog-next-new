@@ -31,6 +31,7 @@ type NodeProps = {
   author: AuthorProps;
   content: string;
   id: Key;
+  tags?: TagsProps['tags'];
 };
 
 export type PostTitle = {
@@ -42,6 +43,7 @@ export type TagsProps = {
     edges: {
       node: {
         name: string;
+        slug: string;
       };
     }[];
   };
@@ -123,6 +125,10 @@ export type HeroPostProps = {
   slug: string;
 };
 
+export type Zone = 'city' | 'suburbs' | 'countryside';
+
+export type ProjectStatus = 'live' | 'in progress' | 'retired';
+
 export type ProjectProps = {
   name: string;
   builtAt?: string;
@@ -131,6 +137,28 @@ export type ProjectProps = {
   different: string;
   screenshot?: string;
   technologies?: string[];
+  zone: Zone;
+  url?: string;
+  repo?: string;
+  status?: ProjectStatus;
+};
+
+export type StopKind = 'station' | 'halt';
+
+export type Stop = {
+  id: string;
+  name: string;
+  kind: StopKind;
+  zone: Zone;
+  href: string;
+};
+
+export type LineSource = { kind: 'projects' } | { kind: 'wordpress-category'; category: string };
+
+export type Line = {
+  name: string;
+  slug: string;
+  source: LineSource;
 };
 
 export type CreatedComment = {
