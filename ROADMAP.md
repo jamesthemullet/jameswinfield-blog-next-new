@@ -59,7 +59,7 @@ project needs a `zone` (feature 5).
 - [x] `/projects/[slug]` pages, built ahead of time from `projects.json`: slug helper, page with
   title, description and structured data, and sitemap entries in `scripts/generate-feeds.js`.
   Includes tests.
-- [ ] Link to the new pages from `/projects` and from the related-project callout on posts.
+- [x] Link to the new pages from `/projects` and from the related-project callout on posts.
 
 ### The Railway (features 5–9)
 The site's content as a model railway that becomes the homepage: **Central** in the middle, with
