@@ -1,6 +1,18 @@
-import { getProjectsLineStops, RAILWAY_LINES } from '../lib/railway';
-import type { ProjectProps, StopKind, Zone } from '../lib/types';
+import { getFeaturedPostsForBlogLines, getProjectsLineStops, RAILWAY_LINES } from '../lib/railway';
+import type { Line, ProjectProps, StopKind, Zone } from '../lib/types';
 import data from '../projects.json';
+
+function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unknown> }) {
+  const fetchMock = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    statusText: 'OK',
+    headers: new Headers({ 'content-type': 'application/json' }),
+    ...response,
+  });
+  global.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
 
 const VALID_ZONES: Zone[] = ['city', 'suburbs', 'countryside'];
 const VALID_STOP_KINDS: StopKind[] = ['station', 'halt'];
@@ -56,5 +68,43 @@ describe('getProjectsLineStops', () => {
     stops.forEach((stop, index) => {
       expect(stop.zone).toBe(projects[index].zone);
     });
+  });
+});
+
+describe('getFeaturedPostsForBlogLines', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('fetches featured posts for each Blog Line, keyed by Line slug', async () => {
+    const posts = { edges: [{ node: { title: 'A post', slug: 'a-post', date: '2026-01-01' } }] };
+    const fetchMock = mockFetchOnce({ json: async () => ({ data: { posts } }) });
+
+    const result = await getFeaturedPostsForBlogLines();
+
+    const blogLine = RAILWAY_LINES.find((line) => line.source.kind === 'wordpress-category');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ [blogLine.slug]: posts });
+  });
+
+  it('skips Lines not sourced from a WordPress category', async () => {
+    const lines: Line[] = [
+      { name: 'Projects Line', slug: 'projects', source: { kind: 'projects' } },
+    ];
+
+    const result = await getFeaturedPostsForBlogLines(lines);
+
+    expect(result).toEqual({});
+  });
+
+  it('falls back to an empty connection when the API returns no posts', async () => {
+    mockFetchOnce({ json: async () => ({ data: {} }) });
+    const lines: Line[] = [
+      { name: 'Blog Line', slug: 'blog', source: { kind: 'wordpress-category', category: 'Blog' } },
+    ];
+
+    const result = await getFeaturedPostsForBlogLines(lines);
+
+    expect(result).toEqual({ blog: { edges: [] } });
   });
 });

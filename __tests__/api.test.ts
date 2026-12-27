@@ -1,4 +1,10 @@
-import { createComment, getAllPostsForHome, getAllTags, getPostsByTag } from '../lib/api';
+import {
+  createComment,
+  getAllPostsForHome,
+  getAllTags,
+  getFeaturedPostsByCategory,
+  getPostsByTag,
+} from '../lib/api';
 
 function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unknown> }) {
   const fetchMock = jest.fn().mockResolvedValue({
@@ -129,6 +135,34 @@ describe('getPostsByTag', () => {
     mockFetchOnce({ json: async () => ({ data: { tags: { edges: [] }, posts: { edges: [] } } }) });
 
     const result = await getPostsByTag('missing');
+
+    expect(result).toBeUndefined();
+  });
+});
+
+describe('getFeaturedPostsByCategory', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('requests at most 8 featured posts for the given category, newest first', async () => {
+    const posts = { edges: [{ node: { title: 'A post', slug: 'a-post', date: '2026-01-01' } }] };
+    const fetchMock = mockFetchOnce({ json: async () => ({ data: { posts } }) });
+
+    const result = await getFeaturedPostsByCategory('Engineering');
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.variables).toEqual({ category: 'Engineering' });
+    expect(body.query).toContain('first: 8');
+    expect(body.query).toContain('tagSlugIn: ["featured"]');
+    expect(body.query).toContain('order: DESC');
+    expect(result).toEqual(posts);
+  });
+
+  it('returns undefined when the API returns no posts field', async () => {
+    mockFetchOnce({ json: async () => ({ data: {} }) });
+
+    const result = await getFeaturedPostsByCategory('Engineering');
 
     expect(result).toBeUndefined();
   });

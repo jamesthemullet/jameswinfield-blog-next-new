@@ -1,3 +1,4 @@
+import { getFeaturedPostsByCategory, type PostsConnection } from './api';
 import type { Line, ProjectProps, Stop } from './types';
 
 /**
@@ -29,4 +30,24 @@ export function getProjectsLineStops(projects: ProjectProps[]): Stop[] {
     zone: project.zone,
     href: '/projects',
   }));
+}
+
+/**
+ * Fetches the `featured`-tagged posts for every Blog Line's WordPress category, newest first,
+ * at most 8 per Line. Placing these into Stops happens in `buildRailway()` (a later roadmap step).
+ */
+export async function getFeaturedPostsForBlogLines(
+  lines: Line[] = RAILWAY_LINES,
+): Promise<Record<string, PostsConnection>> {
+  const blogLines = lines.filter((line) => line.source.kind === 'wordpress-category');
+
+  const entries = await Promise.all(
+    blogLines.map(async (line) => {
+      const source = line.source as { kind: 'wordpress-category'; category: string };
+      const posts = await getFeaturedPostsByCategory(source.category);
+      return [line.slug, posts ?? { edges: [] }] as const;
+    }),
+  );
+
+  return Object.fromEntries(entries);
 }

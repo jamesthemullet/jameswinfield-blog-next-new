@@ -23,7 +23,7 @@ export type PostPreviewData = {
 
 type PostNode = Record<string, unknown>;
 
-type PostsConnection = {
+export type PostsConnection = {
   edges: { node: PostNode }[];
 };
 
@@ -333,6 +333,35 @@ export async function getPostsByTag(slug: string): Promise<PostsByTag | undefine
   if (!tag) return undefined;
 
   return { tag, posts: data.posts };
+}
+
+export async function getFeaturedPostsByCategory(
+  category: string,
+): Promise<PostsConnection | undefined> {
+  const data = await fetchAPI(
+    `
+    query FeaturedPostsByCategory($category: String!) {
+      posts(
+        first: 8
+        where: {
+          categoryName: $category
+          tagSlugIn: ["featured"]
+          orderby: { field: DATE, order: DESC }
+        }
+      ) {
+        edges {
+          node {
+            title
+            slug
+            date
+          }
+        }
+      }
+    }
+  `,
+    { variables: { category } },
+  );
+  return data?.posts;
 }
 
 export async function getPostAndMorePosts(
