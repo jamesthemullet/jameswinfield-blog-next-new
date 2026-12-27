@@ -16,6 +16,17 @@ describe('buildSitemap', () => {
     expect(xml).toContain('<loc>https://www.jameswinfield.co.uk</loc>');
     expect(xml).not.toContain('/posts/');
   });
+
+  it('includes one <url> entry per project, slugified from its name', () => {
+    const xml = buildSitemap([], [{ name: 'PubDB API' }, { name: '20Twenty Score!' }]);
+    expect(xml).toContain('<loc>https://www.jameswinfield.co.uk/projects/pubdb-api</loc>');
+    expect(xml).toContain('<loc>https://www.jameswinfield.co.uk/projects/20twenty-score</loc>');
+  });
+
+  it('omits project entries when no projects are given', () => {
+    const xml = buildSitemap(['hello-world']);
+    expect(xml).not.toContain('/projects/pubdb-api');
+  });
 });
 
 describe('buildRss', () => {

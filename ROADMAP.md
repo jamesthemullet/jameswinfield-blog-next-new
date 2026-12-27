@@ -54,9 +54,9 @@ project needs a `zone` (feature 5).
 
 - [x] Add optional `url`, `repo` and `status` (`live` | `in progress` | `retired`) fields to
   `ProjectProps`, fill them in for the existing projects, and show them on `/projects`. Includes tests.
-- [ ] Add the projects missing from `projects.json`, one PR per project or small batch. **Needs James:**
+- [x] Add the projects missing from `projects.json`, one PR per project or small batch. **Needs James:**
   he picks the projects and writes each one's why, learn and different text; don't invent it.
-- [ ] `/projects/[slug]` pages, built ahead of time from `projects.json`: slug helper, page with
+- [x] `/projects/[slug]` pages, built ahead of time from `projects.json`: slug helper, page with
   title, description and structured data, and sitemap entries in `scripts/generate-feeds.js`.
   Includes tests.
 - [ ] Link to the new pages from `/projects` and from the related-project callout on posts.
