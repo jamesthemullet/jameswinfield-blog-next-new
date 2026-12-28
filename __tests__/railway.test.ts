@@ -1,5 +1,10 @@
-import { getFeaturedPostsForBlogLines, getProjectsLineStops, RAILWAY_LINES } from '../lib/railway';
-import type { Line, ProjectProps, StopKind, Zone } from '../lib/types';
+import {
+  buildRailway,
+  getFeaturedPostsForBlogLines,
+  getProjectsLineStops,
+  RAILWAY_LINES,
+} from '../lib/railway';
+import type { Line, ProjectProps, Stop, StopKind, Zone } from '../lib/types';
 import data from '../projects.json';
 
 function mockFetchOnce(response: Partial<Response> & { json: () => Promise<unknown> }) {
@@ -106,5 +111,93 @@ describe('getFeaturedPostsForBlogLines', () => {
     const result = await getFeaturedPostsForBlogLines(lines);
 
     expect(result).toEqual({ blog: { edges: [] } });
+  });
+});
+
+describe('buildRailway', () => {
+  function stop(id: string, zone: Zone): Stop {
+    return { id, name: id, kind: 'station', zone, href: `/projects#${id}` };
+  }
+
+  const line: Line = {
+    name: 'Projects Line',
+    slug: 'projects',
+    source: { kind: 'projects' },
+    slotsPerZone: { city: 2, suburbs: 1, countryside: 0 },
+  };
+
+  it('places Stops into Slots by Zone, in order, starting at index 0', () => {
+    const stops = [stop('a', 'city'), stop('b', 'city')];
+
+    const { lines } = buildRailway([line], { projects: stops });
+
+    expect(lines[0].stops).toEqual([
+      { ...stops[0], slot: { zone: 'city', index: 0 } },
+      { ...stops[1], slot: { zone: 'city', index: 1 } },
+    ]);
+    expect(lines[0].overflow).toEqual([]);
+  });
+
+  it('overflows a Stop once its Zone is full, and warns about that Line and Zone', () => {
+    const stops = [stop('a', 'city'), stop('b', 'city'), stop('c', 'city')];
+
+    const { lines, warnings } = buildRailway([line], { projects: stops });
+
+    expect(lines[0].stops.map((placedStop) => placedStop.id)).toEqual(['a', 'b']);
+    expect(lines[0].overflow).toEqual([stops[2]]);
+    expect(warnings).toEqual([{ line: 'projects', zone: 'city' }]);
+  });
+
+  it('warns for a Zone with no Slots as soon as it has any Stop', () => {
+    const stops = [stop('a', 'countryside')];
+
+    const { lines, warnings } = buildRailway([line], { projects: stops });
+
+    expect(lines[0].stops).toEqual([]);
+    expect(lines[0].overflow).toEqual(stops);
+    expect(warnings).toEqual([{ line: 'projects', zone: 'countryside' }]);
+  });
+
+  it('keeps each Line, and each Zone within a Line, independent', () => {
+    const otherLine: Line = {
+      name: 'Engineering Line',
+      slug: 'engineering',
+      source: { kind: 'wordpress-category', category: 'Engineering' },
+      slotsPerZone: { city: 0, suburbs: 1, countryside: 1 },
+    };
+
+    const { lines, warnings } = buildRailway([line, otherLine], {
+      projects: [stop('a', 'city'), stop('b', 'suburbs')],
+      engineering: [stop('c', 'suburbs')],
+    });
+
+    expect(lines[0].stops.map((placedStop) => placedStop.id)).toEqual(['a', 'b']);
+    expect(lines[1].stops.map((placedStop) => placedStop.id)).toEqual(['c']);
+    expect(warnings).toEqual([]);
+  });
+
+  it('builds every configured Line even with no Stops for it', () => {
+    const { lines, warnings } = buildRailway([line], {});
+
+    expect(lines[0].stops).toEqual([]);
+    expect(lines[0].overflow).toEqual([]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('places real Stops from getProjectsLineStops within RAILWAY_LINES capacity', () => {
+    const projects = data as ProjectProps[];
+    const stops = getProjectsLineStops(projects);
+    const projectsLine = RAILWAY_LINES.find(
+      (railwayLine) => railwayLine.source.kind === 'projects',
+    );
+    if (!projectsLine) throw new Error('expected a Projects Line in RAILWAY_LINES');
+
+    const { lines, warnings } = buildRailway(RAILWAY_LINES, { [projectsLine.slug]: stops });
+
+    const projectsResult = lines.find((result) => result.line.slug === projectsLine.slug);
+    if (!projectsResult) throw new Error('expected a result for the Projects Line');
+
+    expect(projectsResult.stops.length + projectsResult.overflow.length).toBe(stops.length);
+    expect(Array.isArray(warnings)).toBe(true);
   });
 });
