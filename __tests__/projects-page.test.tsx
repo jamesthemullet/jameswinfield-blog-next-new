@@ -67,4 +67,15 @@ describe('Projects page', () => {
     expect(screen.queryByText('Visit site')).not.toBeInTheDocument();
     expect(bareProjectArticle).not.toHaveTextContent('Visit site');
   });
+
+  it('links each project to its own project page', () => {
+    render(<Projects page={{ content: '', seo: {} }} socials={[]} posts={[]} />);
+
+    const links = screen.getAllByRole('link', { name: 'View project page →' });
+    expect(links).toHaveLength(2);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/projects/live-project-with-links',
+      '/projects/bare-project',
+    ]);
+  });
 });

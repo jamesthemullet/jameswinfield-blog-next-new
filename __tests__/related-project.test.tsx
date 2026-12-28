@@ -14,10 +14,10 @@ jest.mock('next/link', () => {
 import RelatedProject from '../components/related-project';
 
 describe('RelatedProject', () => {
-  it('links to the projects page, naming the matched project', () => {
+  it('links to the project page, naming the matched project', () => {
     render(<RelatedProject project={{ name: 'PubDB' }} />);
 
     const link = screen.getByRole('link', { name: /PubDB/ });
-    expect(link).toHaveAttribute('href', '/projects');
+    expect(link).toHaveAttribute('href', '/projects/pubdb');
   });
 });

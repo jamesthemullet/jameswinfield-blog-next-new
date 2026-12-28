@@ -16,6 +16,7 @@ import {
   getAllTechnologies,
   getPostsAboutProject,
   type MatchablePost,
+  projectSlug,
   sortProjectsByBuildDate,
 } from '../lib/utils';
 import data from '../projects.json';
@@ -115,6 +116,13 @@ export default function Projects({ page, socials, posts }: ProjectsProps) {
               <p className="mt-2">{project.learn || 'Coming soon...'}</p>
               <h3 className="text-xl font-bold mt-4">What would I do differently next time?</h3>
               <p className="mt-2">{project.different || 'Coming soon...'}</p>
+              <p className="mt-4">
+                <Link
+                  href={`/projects/${projectSlug(project.name)}`}
+                  className="font-bold underline hover:text-my-blue transition-colors">
+                  View project page &rarr;
+                </Link>
+              </p>
               {(project.url || project.repo) && (
                 <p className="mt-4 flex flex-wrap gap-4">
                   {project.url && (
