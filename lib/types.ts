@@ -185,6 +185,18 @@ export type Railway = {
   warnings: RailwayWarning[];
 };
 
+export type Point = { x: number; y: number };
+
+export type LineTrack = {
+  route: Point[];
+  slots: Record<Zone, Point[]>;
+};
+
+export type Track = {
+  loop: Point[];
+  lines: Record<string, LineTrack>;
+};
+
 export type CreatedComment = {
   author: {
     node: {
