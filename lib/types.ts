@@ -159,6 +159,30 @@ export type Line = {
   name: string;
   slug: string;
   source: LineSource;
+  slotsPerZone: Record<Zone, number>;
+};
+
+export type Slot = {
+  zone: Zone;
+  index: number;
+};
+
+export type PlacedStop = Stop & { slot: Slot };
+
+export type RailwayLine = {
+  line: Line;
+  stops: PlacedStop[];
+  overflow: Stop[];
+};
+
+export type RailwayWarning = {
+  line: string;
+  zone: Zone;
+};
+
+export type Railway = {
+  lines: RailwayLine[];
+  warnings: RailwayWarning[];
 };
 
 export type CreatedComment = {

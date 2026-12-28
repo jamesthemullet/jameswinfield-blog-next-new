@@ -1,5 +1,10 @@
 import { getFeaturedPostsByCategory, type PostsConnection } from './api';
-import type { Line, ProjectProps, Stop } from './types';
+import type { Line, PlacedStop, ProjectProps, Railway, RailwayWarning, Stop, Zone } from './types';
+
+/**
+ * Placeholder capacity until feature 6 draws each Line's real track geometry and Slots.
+ */
+const DEFAULT_SLOTS_PER_ZONE: Record<Zone, number> = { city: 4, suburbs: 6, countryside: 8 };
 
 /**
  * Lines on the Railway. The Projects Line's Stops come from `projects.json` (see
@@ -7,11 +12,17 @@ import type { Line, ProjectProps, Stop } from './types';
  * resolved once the featured-posts query (a later roadmap step) exists.
  */
 export const RAILWAY_LINES: Line[] = [
-  { name: 'Projects Line', slug: 'projects', source: { kind: 'projects' } },
+  {
+    name: 'Projects Line',
+    slug: 'projects',
+    source: { kind: 'projects' },
+    slotsPerZone: DEFAULT_SLOTS_PER_ZONE,
+  },
   {
     name: 'Engineering Line',
     slug: 'engineering',
     source: { kind: 'wordpress-category', category: 'Engineering' },
+    slotsPerZone: DEFAULT_SLOTS_PER_ZONE,
   },
 ];
 
@@ -50,4 +61,45 @@ export async function getFeaturedPostsForBlogLines(
   );
 
   return Object.fromEntries(entries);
+}
+
+/**
+ * Places each Line's Stops into Slots by Zone, in the order given, up to each Zone's capacity
+ * (`line.slotsPerZone`). A Stop beyond its Zone's Slots is left in `overflow`: not on the
+ * Railway, but still reachable through the site's ordinary pages (ADR 0002). `warnings` lists
+ * every Line/Zone that is full, so a Line running out of Slots doesn't fail silently.
+ *
+ * Takes each Line's Stops as already-built content (e.g. `getProjectsLineStops`); converting
+ * featured posts into Halt Stops, including which Zone each Halt belongs to, is not yet wired in.
+ */
+export function buildRailway(lines: Line[], stopsByLine: Record<string, Stop[]>): Railway {
+  const warnings: RailwayWarning[] = [];
+
+  const railwayLines = lines.map((line) => {
+    const stops = stopsByLine[line.slug] ?? [];
+    const placed: PlacedStop[] = [];
+    const overflow: Stop[] = [];
+    const usedPerZone: Partial<Record<Zone, number>> = {};
+    const fullZones = new Set<Zone>();
+
+    for (const stop of stops) {
+      const capacity = line.slotsPerZone[stop.zone];
+      const index = usedPerZone[stop.zone] ?? 0;
+      if (index >= capacity) {
+        overflow.push(stop);
+        fullZones.add(stop.zone);
+        continue;
+      }
+      placed.push({ ...stop, slot: { zone: stop.zone, index } });
+      usedPerZone[stop.zone] = index + 1;
+    }
+
+    for (const zone of fullZones) {
+      warnings.push({ line: line.slug, zone });
+    }
+
+    return { line, stops: placed, overflow };
+  });
+
+  return { lines: railwayLines, warnings };
 }
