@@ -1,4 +1,15 @@
 import Head from 'next/head';
+import RailwayMap from '../components/railway-map';
+import { buildRailway, getProjectsLineStops, RAILWAY_LINES } from '../lib/railway';
+import { RAILWAY_TRACK } from '../lib/trackGeometry';
+import type { ProjectProps } from '../lib/types';
+import data from '../projects.json';
+
+const projectsLine = RAILWAY_LINES.find((line) => line.source.kind === 'projects');
+const stopsByLine = projectsLine
+  ? { [projectsLine.slug]: getProjectsLineStops(data as ProjectProps[]) }
+  : {};
+const railway = buildRailway(RAILWAY_LINES, stopsByLine);
 
 export default function Railway() {
   return (
@@ -9,7 +20,7 @@ export default function Railway() {
       </Head>
       <main>
         <h1>Railway</h1>
-        <p>A work-in-progress preview. Nothing to see here yet.</p>
+        <RailwayMap railway={railway} track={RAILWAY_TRACK} />
       </main>
     </>
   );
