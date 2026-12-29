@@ -152,6 +152,10 @@ own.
 ## Later (bigger bets)
 
 ### 10. Timeline Line — *Fun, Engagement*
+- 👤 **Needs James:** write the real list of career/life milestones for `timeline.json` — each
+  one's date, title and summary, in his own words, plus which zone (`city` | `suburbs` |
+  `countryside`) it belongs to. This is personal history only James can supply accurately; don't
+  invent it. Blocks the step below.
 - [ ] `timeline.json` with milestones (date, title, summary, zone). Data only; the WordPress
   Timeline page is unchanged.
 - [ ] Timeline Line config, with a heritage Train.
