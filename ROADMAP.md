@@ -92,7 +92,7 @@ A hidden `/railway` page, plus the data the Railway is built from. No visible ch
 The Railway as a server-rendered SVG map in which every Stop is a real link. This is also the
 permanent fallback for phones, reduced motion and browsers without WebGL.
 
-- [ ] Track geometry as data: hand-drawn routes for the Loop, the Projects Line and the first Blog
+- [x] Track geometry as data: hand-drawn routes for the Loop, the Projects Line and the first Blog
   Line, with Slot coordinates. A test checks every Slot lies on its Line.
 - [ ] Static SVG map on `/railway`: Zones, Loop, Lines, Central, and Stations and Halts as links.
   No animation yet.
