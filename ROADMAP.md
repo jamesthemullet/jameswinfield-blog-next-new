@@ -107,7 +107,7 @@ permanent fallback for phones, reduced motion and browsers without WebGL.
 Trains that share track, wait at Signals and switch at Junctions, all from a Timetable worked out
 in advance (ADR 0003).
 
-- [ ] Track graph: Lines, Loop, Junctions and Signal sections built from the geometry. Includes
+- [x] Track graph: Lines, Loop, Junctions and Signal sections built from the geometry. Includes
   tests.
 - [ ] Timetable module: a collision-free schedule for one Train per Line over a repeating cycle.
   Tests prove no two Trains are ever on the same section of track, and the module fails loudly if

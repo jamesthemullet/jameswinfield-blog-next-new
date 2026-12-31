@@ -6,9 +6,10 @@ description: Run a full audit of jameswinfield.co.uk (Next.js blog/portfolio, he
 # Full site audit
 
 Produces a holistic health report for **jameswinfield.co.uk**: a single Next.js (pages router)
-app that renders content from a headless WordPress instance via WPGraphQL, using Incremental
-Static Regeneration. There is no separate backend package — `pages/api/preview.ts` is the only
-server-side route, and WordPress itself is the CMS/data layer. This is NOT a PR/diff review —
+app that renders content from a headless WordPress instance via WPGraphQL. It is a static export
+(`output: 'export'`) served from Cloudflare Workers (`wrangler.jsonc`) and rebuilt when WordPress
+content changes. There are no API routes; the only server-side code is `cloudflare/worker.ts`,
+which gates `/railway` behind a cookie. WordPress itself is the CMS/data layer. This is NOT a PR/diff review —
 lint (`biome check`), unit tests, e2e tests, and knip already run as CI gates on every PR (see
 `.github/workflows/pull_request_audit.yml`), so **do not re-check whether the app lints, passes
 its existing test suite, or builds — CI already does**. This audit looks at things no single PR's
@@ -35,7 +36,7 @@ one-off report — it's a living checklist that accumulates across runs. Each ru
 never replaces:
 
 - `AUDIT.md` has one `## <n>. <Category>` section per category below, in the same order, each
-  containing a flat markdown checklist (`- [ ] finding text (found: YYYY-MM-DD)`).
+  containing a flat markdown checklist (`- [ ] **[severity]** finding text (found: YYYY-MM-DD)`).
 - **Before writing anything**, read the current `AUDIT.md` in full (create it from the template
   below if it doesn't exist yet).
 - For each category, compare this run's findings against what's already listed in that section:
@@ -99,20 +100,23 @@ should run together in one browser-driving pass since they all need the app runn
 Before starting, check whether a dev server is already running; if not, start the app yourself
 (`yarn dev`, port 3000) for the duration of the audit and stop it when done, unless the user is
 already running it. This app needs `WORDPRESS_API_URL` set (see `.env.local` /
-`.env.local.example`) to render real content — if it's missing, note that as a blocker for the
-browser-driven categories rather than silently auditing an empty/error state.
+`.env.local.example`) to render real content. If it's missing, don't skip the browser-driven
+categories and don't audit an empty/error state: run them read-only against production
+(`https://www.jameswinfield.co.uk`) instead, without submitting the comment form, and say so in
+the run log.
 
 ### 1. Test coverage — unit gaps and e2e
 
 - Run `yarn test` (Jest) and check coverage output — note any file in `components/`, `pages/`,
   `lib/` sitting notably low or at 0%, aside from `utils/` which is intentionally excluded from
   `collectCoverageFrom` (not a finding).
-- Run `yarn test:e2e` (Playwright, specs live in `e2e/`, currently `e2e/navigation.spec.ts`).
+- Run `yarn test:e2e` (Playwright, specs live in `e2e/`).
   List which user flows already have e2e coverage and which don't, e.g.:
   - Home page → post list → individual post navigation
   - Post pagination / "load more" if present
   - Comment form submission (`components/comments.tsx` + `components/commentForm.tsx`)
-  - Preview mode (`pages/api/preview.ts`) — draft post rendering with a valid secret
+  - Tags: the listing page and a single tag's filtered view
+  - `/railway`: locked without the cookie, unlocked with it
   - Mobile nav (hamburger open/close, link reachability)
   - Projects/portfolio page rendering from `projects.json`
   For each flow lacking coverage, recommend whether it's a unit or e2e candidate (per the
@@ -136,7 +140,7 @@ browser-driven categories rather than silently auditing an empty/error state.
   page
 - Next.js build output (`yarn build`): bundle size per route, any large client bundles, unused
   JS/CSS, image weight — check `next/image` usage and `priority` on above-the-fold images per
-  the `/performance` skill's lenses (image optimisation, ISR/data fetching, bundle/import cost,
+  the `/performance` skill's lenses (image optimisation, data fetching, bundle/import cost,
   render performance, Core Web Vitals signals)
 - WPGraphQL response time for `lib/api.ts` calls under a simple manual check
 
@@ -159,23 +163,24 @@ browser-driven categories rather than silently auditing an empty/error state.
 
 - No auth system and no database in this app (public blog, external CMS/API only) — do not flag
   missing session handling or password hashing, they don't apply here
-- Review `pages/api/preview.ts`: is the preview secret compared safely, can an attacker enumerate
-  or guess post IDs to preview unpublished content, is the refresh token (`WORDPRESS_AUTH_REFRESH_TOKEN`)
-  ever exposed client-side
+- Review `cloudflare/worker.ts`: is the `/railway` unlock word compared safely, can the cookie be
+  forged or the gate bypassed by requesting the static files directly, and are the cookie flags
+  (`HttpOnly`, `Secure`, `SameSite`) right
+- Confirm no WordPress credentials end up in the static export in `./out`
 - Check for `dangerouslySetInnerHTML` usage rendering WordPress post content — confirm
   `isomorphic-dompurify` (already a dependency) is actually sanitising it before render, not just
   installed
 - Dependency vulnerabilities: `npm audit` / `yarn audit` for Critical/High findings
-- Response headers (CSP, HSTS, X-Content-Type-Options) if set via `next.config.js` or the hosting
-  platform
+- Response headers (CSP, HSTS, X-Content-Type-Options) are set in `public/_headers` — check the
+  live site actually serves them, including on `/railway`, which goes through the Worker
 
 ### 7. Content and feature alignment
 
-There is no `ROADMAP.md` in this repo. Instead, diff the README's stated feature set (tech
-stack, scripts table, preview-mode instructions) against what's actually live in `main`:
+Check `ROADMAP.md`'s ticked items against what's actually live, then diff the README's stated
+feature set (tech stack, scripts table) against what's actually live in `main`:
 
 - Do the documented `yarn` scripts in the README match `package.json`'s actual `scripts` block?
-- Does preview mode work as documented (`/api/preview?secret=...&id=...`)?
+- Is anything left over from the removed preview mode (e.g. preview types and arguments in `lib/`)?
 - Are there features visible in the live site or code (e.g. comments, projects page) that the
   README doesn't mention, or documented features that no longer exist?
 - Cross-check any standing feature ideas logged by the `/product` skill (open GitHub issues
@@ -207,12 +212,23 @@ expected in places; flag only genuine gaps, not the absence of strict-mode-only 
   scale tooling (e.g. a full CI a11y pipeline — one already exists via the `axe` job, don't
   suggest expanding it into something heavier) as a "blocker"; note it as a "nice to have"
   instead unless it's actually broken for a real user.
+- **Start every new finding with a severity**, straight after the checkbox: `**[blocker]**`,
+  `**[high]**`, `**[medium]**` or `**[low]**`.
+  - `[blocker]`: exploitable now, loses or leaks data, or breaks a main user flow in production.
+  - `[high]`: a real security, accessibility or functional problem that real users will hit.
+  - `[medium]`: worth fixing, but limited in effect or easy to work around.
+  - `[low]`: tidy-ups, nice-to-haves and extra test coverage of low-risk code.
+  When unsure between two, pick the lower one and say why. Give the count per severity in the
+  run-log line. Don't add severities to lines from earlier audits.
+- When you finish, check for open "AUDIT.md complete – re-run" issues
+  (`gh issue list --state open --search "AUDIT.md complete in:title"`). This run makes them out of
+  date, so list them in your summary for the user to close. Don't close them yourself.
 - Cite every finding with a route, file:line, or screenshot — no vague "could be improved"
   entries.
 - **Every checklist item must be independently reviewable as one small PR** — same spirit as
   this repo's single-focus skills (`/accessibility`, `/quality`, etc.), which each ship one
   focused fix per PR. If a finding is actually a bundle of unrelated or large changes (e.g. "add
-  more e2e coverage", "improve accessibility across the app", "harden the preview route"), split
+  more e2e coverage", "improve accessibility across the app", "harden the site"), split
   it into several separate `- [ ]` lines, each scoped to a single reviewable change (e.g. one
   line per flow's e2e spec, one line per route's a11y fix, one line per security issue). Never
   write a checklist item a reviewer couldn't approve or reject on its own without also weighing
