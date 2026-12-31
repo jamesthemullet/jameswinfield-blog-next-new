@@ -23,6 +23,7 @@ jest.mock('next/image', () => {
 
 import RailwayMap from '../components/railway-map';
 import { buildRailway } from '../lib/railway';
+import type { TrackGraph } from '../lib/trackGraph';
 import type { Line, Stop, Track } from '../lib/types';
 
 const line: Line = {
@@ -164,5 +165,83 @@ describe('RailwayMap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close PubDB summary' }));
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('draws no Junctions or Signals without a trackGraph', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    const { container } = render(<RailwayMap railway={railway} track={track} />);
+
+    expect(
+      container.querySelectorAll('[data-testid="junction"], [data-testid="signal"]'),
+    ).toHaveLength(0);
+  });
+
+  it('draws a Junction for every Line and a Signal for every shared track section', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+    const trackGraph: TrackGraph = {
+      junctions: [{ lineSlug: 'projects', loopIndex: 0, point: { x: 10, y: 0 } }],
+      loopSections: [
+        {
+          id: 'loop-0',
+          fromLoopIndex: 0,
+          toLoopIndex: 1,
+          points: [
+            { x: 10, y: 0 },
+            { x: 10, y: 10 },
+          ],
+        },
+        {
+          id: 'loop-1',
+          fromLoopIndex: 1,
+          toLoopIndex: 0,
+          points: [
+            { x: 10, y: 10 },
+            { x: 0, y: 0 },
+          ],
+        },
+      ],
+    };
+
+    const { container } = render(
+      <RailwayMap railway={railway} track={track} trackGraph={trackGraph} />,
+    );
+
+    const junctions = container.querySelectorAll('[data-testid="junction"]');
+    expect(junctions).toHaveLength(1);
+    expect(junctions[0]).toHaveAttribute('data-line', 'Projects Line');
+    expect(container.querySelectorAll('[data-testid="signal"]')).toHaveLength(2);
+  });
+
+  it('draws no Signals when the shared track is a single section', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+    const trackGraph: TrackGraph = {
+      junctions: [{ lineSlug: 'projects', loopIndex: 0, point: { x: 10, y: 0 } }],
+      loopSections: [{ id: 'loop-0', fromLoopIndex: 0, toLoopIndex: 0, points: [{ x: 10, y: 0 }] }],
+    };
+
+    const { container } = render(
+      <RailwayMap railway={railway} track={track} trackGraph={trackGraph} />,
+    );
+
+    expect(container.querySelectorAll('[data-testid="signal"]')).toHaveLength(0);
+  });
+
+  it("names an Interchange Stop's button with (Interchange)", () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} interchangeStopIds={new Set(['pubdb'])} />);
+
+    expect(
+      screen.getByRole('button', { name: 'Projects Line: PubDB (Interchange)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not mark a Stop as an Interchange when it is not in interchangeStopIds', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} interchangeStopIds={new Set()} />);
+
+    expect(screen.getByRole('button', { name: 'Projects Line: PubDB' })).toBeInTheDocument();
   });
 });

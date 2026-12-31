@@ -1,5 +1,6 @@
 import {
   buildRailway,
+  findInterchangeStopIds,
   getFeaturedPostsForBlogLines,
   getProjectsLineStops,
   RAILWAY_LINES,
@@ -199,5 +200,77 @@ describe('buildRailway', () => {
 
     expect(projectsResult.stops.length + projectsResult.overflow.length).toBe(stops.length);
     expect(Array.isArray(warnings)).toBe(true);
+  });
+});
+
+describe('findInterchangeStopIds', () => {
+  function halt(id: string, name: string): Stop {
+    return { id, name, kind: 'halt', zone: 'city', href: `/blog/${id}` };
+  }
+
+  function station(id: string, name: string): Stop {
+    return { id, name, kind: 'station', zone: 'city', href: '/projects' };
+  }
+
+  const project: ProjectProps = {
+    name: 'PubDB',
+    why: 'A database of pubs.',
+    learn: 'Lots.',
+    different: 'Nothing else maps pubs like this.',
+    zone: 'city',
+  };
+
+  const projectsLine: Line = {
+    name: 'Projects Line',
+    slug: 'projects',
+    source: { kind: 'projects' },
+    slotsPerZone: { city: 1, suburbs: 0, countryside: 0 },
+  };
+
+  const blogLine: Line = {
+    name: 'Engineering Line',
+    slug: 'engineering',
+    source: { kind: 'wordpress-category', category: 'Engineering' },
+    slotsPerZone: { city: 1, suburbs: 0, countryside: 0 },
+  };
+
+  it('marks a Halt and its matching Station as Interchanges', () => {
+    const railway = buildRailway([projectsLine, blogLine], {
+      projects: [station('pubdb', 'PubDB')],
+      engineering: [halt('building-pubdb', 'Building PubDB')],
+    });
+
+    const interchangeIds = findInterchangeStopIds(railway, [project]);
+
+    expect(interchangeIds).toEqual(new Set(['pubdb', 'building-pubdb']));
+  });
+
+  it('leaves a Halt that matches no project out of the result', () => {
+    const railway = buildRailway([projectsLine, blogLine], {
+      projects: [station('pubdb', 'PubDB')],
+      engineering: [halt('a-post', 'Something unrelated')],
+    });
+
+    const interchangeIds = findInterchangeStopIds(railway, [project]);
+
+    expect(interchangeIds).toEqual(new Set());
+  });
+
+  it('leaves a matching Halt out when its project has no Station on the Railway', () => {
+    const railway = buildRailway([blogLine], {
+      engineering: [halt('building-pubdb', 'Building PubDB')],
+    });
+
+    const interchangeIds = findInterchangeStopIds(railway, [project]);
+
+    expect(interchangeIds).toEqual(new Set());
+  });
+
+  it('returns an empty set when there are no Halts', () => {
+    const railway = buildRailway([projectsLine], { projects: [station('pubdb', 'PubDB')] });
+
+    const interchangeIds = findInterchangeStopIds(railway, [project]);
+
+    expect(interchangeIds).toEqual(new Set());
   });
 });
