@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 jest.mock('next/link', () => {
   const MockLink = ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => (
@@ -9,6 +9,16 @@ jest.mock('next/link', () => {
   );
   MockLink.displayName = 'MockLink';
   return MockLink;
+});
+
+jest.mock('next/image', () => {
+  const MockImage = (props: Record<string, unknown>) => {
+    // biome-ignore lint/a11y/useAltText: alt is forwarded from the real component's props
+    // biome-ignore lint/performance/noImgElement: test mock, not the real next/image component
+    return <img {...props} />;
+  };
+  MockImage.displayName = 'MockImage';
+  return MockImage;
 });
 
 import RailwayMap from '../components/railway-map';
@@ -28,6 +38,8 @@ const pubdb: Stop = {
   kind: 'station',
   zone: 'city',
   href: '/projects',
+  summary: 'A database of pubs.',
+  image: '/images/pubdb.png',
 };
 
 const track: Track = {
@@ -56,24 +68,24 @@ describe('RailwayMap', () => {
     expect(screen.getByText('Central')).toBeInTheDocument();
   });
 
-  it('renders a link for each placed Stop, named for its Line and the Stop', () => {
+  it('renders a button for each placed Stop, named for its Line and the Stop', () => {
     const railway = buildRailway([line], { projects: [pubdb] });
 
     render(<RailwayMap railway={railway} track={track} />);
 
-    expect(screen.getByRole('link', { name: 'Projects Line: PubDB' })).toHaveAttribute(
-      'href',
-      '/projects',
+    expect(screen.getByRole('button', { name: 'Projects Line: PubDB' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
   });
 
-  it('renders no link for a Stop that overflowed its Zone', () => {
+  it('renders no button for a Stop that overflowed its Zone', () => {
     const fullLine: Line = { ...line, slotsPerZone: { city: 0, suburbs: 0, countryside: 0 } };
     const railway = buildRailway([fullLine], { projects: [pubdb] });
 
     render(<RailwayMap railway={railway} track={track} />);
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('draws the route for every configured Line', () => {
@@ -82,5 +94,75 @@ describe('RailwayMap', () => {
     const { container } = render(<RailwayMap railway={railway} track={track} />);
 
     expect(container.querySelectorAll('polyline').length).toBe(1);
+  });
+
+  it('shows no summary card until a Stop is activated', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('opens a summary card with the screenshot, why text and a link through on click', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Projects Line: PubDB' }));
+
+    const card = screen.getByRole('region', { name: 'PubDB summary' });
+    expect(card).toBeInTheDocument();
+    expect(screen.getByText('A database of pubs.')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'PubDB screenshot' })).toHaveAttribute(
+      'src',
+      '/images/pubdb.png',
+    );
+    expect(screen.getByRole('link', { name: 'View PubDB →' })).toHaveAttribute('href', '/projects');
+    expect(screen.getByRole('button', { name: 'Projects Line: PubDB' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('opens the summary card when a Stop is activated with the keyboard', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Projects Line: PubDB' }), {
+      key: 'Enter',
+    });
+
+    expect(screen.getByRole('region', { name: 'PubDB summary' })).toBeInTheDocument();
+  });
+
+  it('moves focus to the close button when the card opens', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Projects Line: PubDB' }));
+
+    expect(screen.getByRole('button', { name: 'Close PubDB summary' })).toHaveFocus();
+  });
+
+  it('closes the card and returns focus to the Stop on Escape', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+    const stopButton = screen.getByRole('button', { name: 'Projects Line: PubDB' });
+    fireEvent.click(stopButton);
+    fireEvent.keyDown(screen.getByRole('region', { name: 'PubDB summary' }), { key: 'Escape' });
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(stopButton).toHaveFocus();
+  });
+
+  it('closes the card when its close button is clicked', () => {
+    const railway = buildRailway([line], { projects: [pubdb] });
+
+    render(<RailwayMap railway={railway} track={track} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Projects Line: PubDB' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close PubDB summary' }));
+
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 });

@@ -40,6 +40,8 @@ export function getProjectsLineStops(projects: ProjectProps[]): Stop[] {
     kind: 'station',
     zone: project.zone,
     href: '/projects',
+    summary: project.why,
+    image: project.screenshot,
   }));
 }
 
