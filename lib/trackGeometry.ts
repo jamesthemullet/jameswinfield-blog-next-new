@@ -5,9 +5,9 @@ import type { Line, LineTrack, Point, Track, Zone } from './types';
  * Central sits at the middle of the coordinate space; Zones are concentric rings running
  * outward from it, nearest-to-furthest: city, suburbs, countryside (ADR 0002).
  */
-const CENTER: Point = { x: 500, y: 500 };
+export const CENTER: Point = { x: 500, y: 500 };
 
-const ZONE_RADIUS: Record<Zone, number> = { city: 160, suburbs: 320, countryside: 480 };
+export const ZONE_RADIUS: Record<Zone, number> = { city: 160, suburbs: 320, countryside: 480 };
 
 const LOOP_POINT_COUNT = 12;
 

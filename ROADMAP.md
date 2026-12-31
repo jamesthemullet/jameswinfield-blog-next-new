@@ -94,7 +94,7 @@ permanent fallback for phones, reduced motion and browsers without WebGL.
 
 - [x] Track geometry as data: hand-drawn routes for the Loop, the Projects Line and the first Blog
   Line, with Slot coordinates. A test checks every Slot lies on its Line.
-- [ ] Static SVG map on `/railway`: Zones, Loop, Lines, Central, and Stations and Halts as links.
+- [x] Static SVG map on `/railway`: Zones, Loop, Lines, Central, and Stations and Halts as links.
   No animation yet.
 - [ ] Stop cards: clicking or focusing a Stop opens its summary (a project's screenshot and why; a
   post's excerpt) with a link through. Keyboard and screen-reader pass.
