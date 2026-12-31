@@ -151,6 +151,8 @@ export type Stop = {
   kind: StopKind;
   zone: Zone;
   href: string;
+  summary?: string;
+  image?: string;
 };
 
 export type LineSource = { kind: 'projects' } | { kind: 'wordpress-category'; category: string };

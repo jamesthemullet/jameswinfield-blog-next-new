@@ -96,7 +96,7 @@ permanent fallback for phones, reduced motion and browsers without WebGL.
   Line, with Slot coordinates. A test checks every Slot lies on its Line.
 - [x] Static SVG map on `/railway`: Zones, Loop, Lines, Central, and Stations and Halts as links.
   No animation yet.
-- [ ] Stop cards: clicking or focusing a Stop opens its summary (a project's screenshot and why; a
+- [x] Stop cards: clicking or focusing a Stop opens its summary (a project's screenshot and why; a
   post's excerpt) with a link through. Keyboard and screen-reader pass.
 - [ ] Junctions and Signals drawn (static), plus Interchange styling for Stops on two Lines (uses
   the matcher from feature 2).
