@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CENTER, ZONE_RADIUS } from '../lib/trackGeometry';
+import type { TrackGraph } from '../lib/trackGraph';
 import type { PlacedStop, Point, Railway, Track, Zone } from '../lib/types';
 
 const ZONES: Zone[] = ['countryside', 'suburbs', 'city'];
@@ -9,7 +10,14 @@ const ZONES: Zone[] = ['countryside', 'suburbs', 'city'];
 type RailwayMapProps = {
   railway: Railway;
   track: Track;
+  trackGraph?: TrackGraph;
+  interchangeStopIds?: Set<string>;
 };
+
+function sectionMidpoint(points: Point[]): Point {
+  const { x, y } = points[Math.floor(points.length / 2)];
+  return { x, y };
+}
 
 type OpenStop = {
   stop: PlacedStop;
@@ -32,11 +40,17 @@ function findStop(railway: Railway, stopId: string): OpenStop | undefined {
   return undefined;
 }
 
-export default function RailwayMap({ railway, track }: RailwayMapProps) {
+export default function RailwayMap({
+  railway,
+  track,
+  trackGraph,
+  interchangeStopIds,
+}: RailwayMapProps) {
   const [openStopId, setOpenStopId] = useState<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const stopRefs = useRef(new Map<string, SVGGElement>());
   const open = openStopId ? findStop(railway, openStopId) : undefined;
+  const lineNameBySlug = new Map(railway.lines.map(({ line }) => [line.slug, line.name]));
 
   useEffect(() => {
     if (open) closeButtonRef.current?.focus();
@@ -67,6 +81,36 @@ export default function RailwayMap({ railway, track }: RailwayMapProps) {
 
         <polygon points={polylinePoints(track.loop)} className="fill-none stroke-gray-400" />
 
+        {trackGraph &&
+          trackGraph.loopSections.length > 1 &&
+          trackGraph.loopSections.map((section) => {
+            const midpoint = sectionMidpoint(section.points);
+            return (
+              <circle
+                key={section.id}
+                data-testid="signal"
+                cx={midpoint.x}
+                cy={midpoint.y}
+                r={5}
+                className="fill-green-600"
+              />
+            );
+          })}
+
+        {trackGraph?.junctions.map((junction) => (
+          <rect
+            key={`junction-${junction.lineSlug}`}
+            data-testid="junction"
+            data-line={lineNameBySlug.get(junction.lineSlug) ?? junction.lineSlug}
+            x={junction.point.x - 5}
+            y={junction.point.y - 5}
+            width={10}
+            height={10}
+            transform={`rotate(45 ${junction.point.x} ${junction.point.y})`}
+            className="fill-gray-700"
+          />
+        ))}
+
         {railway.lines.map(({ line, stops }) => (
           <g key={line.slug}>
             <polyline
@@ -77,6 +121,7 @@ export default function RailwayMap({ railway, track }: RailwayMapProps) {
             {stops.map((stop) => {
               const point = slotPoint(track, line.slug, stop);
               const radius = stop.kind === 'station' ? 10 : 6;
+              const isInterchange = interchangeStopIds?.has(stop.id) ?? false;
               return (
                 // biome-ignore lint/a11y/useSemanticElements: <button> isn't valid directly inside <svg>; this <g> has the same keyboard and ARIA button semantics
                 <g
@@ -87,7 +132,7 @@ export default function RailwayMap({ railway, track }: RailwayMapProps) {
                   }}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${line.name}: ${stop.name}`}
+                  aria-label={`${line.name}: ${stop.name}${isInterchange ? ' (Interchange)' : ''}`}
                   aria-haspopup="true"
                   aria-expanded={openStopId === stop.id}
                   onClick={() => setOpenStopId(stop.id)}
@@ -98,6 +143,14 @@ export default function RailwayMap({ railway, track }: RailwayMapProps) {
                     }
                   }}
                   className="cursor-pointer focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-my-blue">
+                  {isInterchange && (
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r={radius + 4}
+                      className="fill-none stroke-my-blue stroke-2"
+                    />
+                  )}
                   <circle cx={point.x} cy={point.y} r={radius} className="fill-my-blue" />
                   <text
                     x={point.x}

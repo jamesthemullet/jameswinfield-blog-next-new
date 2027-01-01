@@ -1,5 +1,6 @@
 import { getFeaturedPostsByCategory, type PostsConnection } from './api';
 import type { Line, PlacedStop, ProjectProps, Railway, RailwayWarning, Stop, Zone } from './types';
+import { getMatchingProject } from './utils';
 
 /**
  * Placeholder capacity until feature 6 draws each Line's real track geometry and Slots.
@@ -104,4 +105,30 @@ export function buildRailway(lines: Line[], stopsByLine: Record<string, Stop[]>)
   });
 
   return { lines: railwayLines, warnings };
+}
+
+/**
+ * Ids of every Stop that is an Interchange: a Halt whose content matches a project also shown
+ * as a Station (feature 2's matcher, run on the Stop's own name), plus that Station itself.
+ */
+export function findInterchangeStopIds(railway: Railway, projects: ProjectProps[]): Set<string> {
+  const stationIdsByProjectName = new Map<string, string>();
+  for (const { stops } of railway.lines) {
+    for (const stop of stops) {
+      if (stop.kind === 'station') stationIdsByProjectName.set(stop.name, stop.id);
+    }
+  }
+
+  const interchangeIds = new Set<string>();
+  for (const { stops } of railway.lines) {
+    for (const stop of stops) {
+      if (stop.kind !== 'halt') continue;
+      const match = getMatchingProject({ slug: stop.id, title: stop.name }, projects);
+      const stationId = match && stationIdsByProjectName.get(match.name);
+      if (!stationId) continue;
+      interchangeIds.add(stop.id);
+      interchangeIds.add(stationId);
+    }
+  }
+  return interchangeIds;
 }
