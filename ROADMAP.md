@@ -112,7 +112,7 @@ in advance (ADR 0003).
 - [x] Timetable module: a collision-free schedule for one Train per Line over a repeating cycle.
   Tests prove no two Trains are ever on the same section of track, and the module fails loudly if
   that can't be done.
-- [ ] Playback: a pure function from a time to every Train's position and heading and every
+- [x] Playback: a pure function from a time to every Train's position and heading and every
   Signal's state. Tests cover pausing and resuming at the same point.
 - [ ] Trains on the 2D map: each Line's own decorative Train moving by playback, with Stop/Start,
   respecting reduced motion.
