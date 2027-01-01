@@ -148,15 +148,12 @@ export default function RailwayMap({
                       cx={point.x}
                       cy={point.y}
                       r={radius + 4}
-                      className="fill-none stroke-my-blue stroke-2"
+                      strokeWidth={2}
+                      className="fill-none stroke-my-blue"
                     />
                   )}
                   <circle cx={point.x} cy={point.y} r={radius} className="fill-my-blue" />
-                  <text
-                    x={point.x}
-                    y={point.y + radius + 14}
-                    textAnchor="middle"
-                    className="text-xs">
+                  <text x={point.x} y={point.y + radius + 14} textAnchor="middle" fontSize={16}>
                     {stop.name}
                   </text>
                 </g>
@@ -198,7 +195,7 @@ export default function RailwayMap({
               alt={`${open.stop.name} screenshot`}
               width={400}
               height={200}
-              className="mt-2"
+              className="mt-2 max-w-full h-auto"
             />
           )}
           {open.stop.summary && <p className="mt-2">{open.stop.summary}</p>}

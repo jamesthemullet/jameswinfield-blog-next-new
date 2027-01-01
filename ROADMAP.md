@@ -100,7 +100,7 @@ permanent fallback for phones, reduced motion and browsers without WebGL.
   post's excerpt) with a link through. Keyboard and screen-reader pass.
 - [x] Junctions and Signals drawn (static), plus Interchange styling for Stops on two Lines (uses
   the matcher from feature 2).
-- [ ] Phone layout for the map, plus e2e tests: 404 without the cookie, works with it, and every
+- [x] Phone layout for the map, plus e2e tests: 404 without the cookie, works with it, and every
   Stop link resolves.
 
 ### 7. Timetable and moving trains — *Fun*
