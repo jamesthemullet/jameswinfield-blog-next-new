@@ -1,4 +1,18 @@
-import { hasRailwayCookie, resolveRailwayAccess, timingSafeEqual } from '../cloudflare/worker';
+/**
+ * @jest-environment node
+ *
+ * jsdom has no Request/Response globals; this worker module needs the real (Node) ones.
+ */
+import worker, {
+  hasRailwayCookie,
+  resolveRailwayAccess,
+  timingSafeEqual,
+} from '../cloudflare/worker';
+
+function fakeAssets() {
+  const fetch = jest.fn(async (request: Request) => new Response(`served: ${request.url}`));
+  return { ASSETS: { fetch }, fetchMock: fetch };
+}
 
 describe('timingSafeEqual', () => {
   it('is true for identical strings', () => {
@@ -96,5 +110,48 @@ describe('resolveRailwayAccess', () => {
       unlockWord,
     );
     expect(access).toEqual({ type: 'allow' });
+  });
+});
+
+describe('worker fetch handler', () => {
+  it('returns 404 for /railway with no cookie', async () => {
+    const { ASSETS, fetchMock } = fakeAssets();
+    const request = new Request('https://example.com/railway');
+
+    const response = await worker.fetch(request, { ASSETS, RAILWAY_UNLOCK_WORD: 'choo-choo' });
+
+    expect(response.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('serves the asset for /railway when the cookie is set', async () => {
+    const { ASSETS, fetchMock } = fakeAssets();
+    const request = new Request('https://example.com/railway', {
+      headers: { Cookie: 'railway=on' },
+    });
+
+    const response = await worker.fetch(request, { ASSETS, RAILWAY_UNLOCK_WORD: 'choo-choo' });
+
+    expect(await response.text()).toBe('served: https://example.com/railway');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('serves any other path straight through, cookie or not', async () => {
+    const { ASSETS, fetchMock } = fakeAssets();
+    const request = new Request('https://example.com/blog/some-post');
+
+    const response = await worker.fetch(request, { ASSETS, RAILWAY_UNLOCK_WORD: 'choo-choo' });
+
+    expect(response.status).not.toBe(404);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('unlocks with the right word and sets the cookie on the response', async () => {
+    const { ASSETS } = fakeAssets();
+    const request = new Request('https://example.com/railway?unlock=choo-choo');
+
+    const response = await worker.fetch(request, { ASSETS, RAILWAY_UNLOCK_WORD: 'choo-choo' });
+
+    expect(response.headers.get('Set-Cookie')).toContain('railway=on');
   });
 });
